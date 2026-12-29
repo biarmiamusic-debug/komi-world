@@ -1,4 +1,8 @@
+import { useLanguage } from "../i18n/LanguageProvider.jsx";
+
 export default function LakeScene() {
+  const { t } = useLanguage();
+
   return (
     <section className="lake-scene" id="lake">
       <div className="lake-sky" />
@@ -16,7 +20,7 @@ export default function LakeScene() {
       <div className="lake-vignette" />
       <div className="lake-location-label">
         <span className="location-dot" />
-        <span>У ОЗЕРА</span>
+        <span>{t("lake.location")}</span>
       </div>
     </section>
   );
