@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import "./App.css";
 import { originStories, worlds } from "./data/worldData.js";
 import { useLanguage } from "./i18n/LanguageProvider.jsx";
@@ -9,71 +9,121 @@ import Journal from "./components/Journal.jsx";
 import LanguageSwitcher from "./components/LanguageSwitcher.jsx";
 import WorldExplorer from "./components/WorldExplorer.jsx";
 
+const PROGRESS_STORAGE_KEY = "komi-world-progress";
+
+function getInitialProgress() {
+  const fallback = {
+    selectedOrigin: null,
+    unlockedWorlds: false,
+    selectedWorld: "middle",
+    discoveries: [],
+  };
+
+  if (typeof window === "undefined") return fallback;
+
+  try {
+    const saved = JSON.parse(window.localStorage.getItem(PROGRESS_STORAGE_KEY) ?? "null");
+    if (!saved || typeof saved !== "object") return fallback;
+
+    return {
+      selectedOrigin: originStories.some((story) => story.id === saved.selectedOrigin)
+        ? saved.selectedOrigin
+        : null,
+      unlockedWorlds: saved.unlockedWorlds === true,
+      selectedWorld: worlds.some((world) => world.id === saved.selectedWorld)
+        ? saved.selectedWorld
+        : "middle",
+      discoveries: Array.isArray(saved.discoveries)
+        ? saved.discoveries.filter((entry) =>
+            entry &&
+            typeof entry.id === "string" &&
+            typeof entry.typeKey === "string" &&
+            typeof entry.titleKey === "string" &&
+            typeof entry.noteKey === "string"
+          )
+        : [],
+    };
+  } catch {
+    return fallback;
+  }
+}
+
 export default function App() {
   const { language, t } = useLanguage();
-  const [selectedOrigin, setSelectedOrigin] = useState(null);
-  const [unlockedWorlds, setUnlockedWorlds] = useState(false);
-  const [selectedWorld, setSelectedWorld] = useState("middle");
+  const [progress, setProgress] = useState(getInitialProgress);
   const [journalOpen, setJournalOpen] = useState(false);
   const [voiceExpanded, setVoiceExpanded] = useState(false);
-  const [discoveries, setDiscoveries] = useState([]);
 
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(progress));
+    } catch {
+      // Progress remains available for the current session if storage is unavailable.
+    }
+  }, [progress]);
+
+  const { selectedOrigin, unlockedWorlds, selectedWorld, discoveries } = progress;
   const activeOrigin = originStories.find((story) => story.id === selectedOrigin);
-  const activeWorld = worlds.find((world) => world.id === selectedWorld);
+  const activeWorld = worlds.find((world) => world.id === selectedWorld) ?? worlds[0];
 
   function chooseOrigin(story) {
-    setSelectedOrigin(story.id);
-    setDiscoveries((current) => {
-      if (current.some((entry) => entry.id === story.id)) return current;
-      return [
-        ...current,
-        {
-          id: story.id,
-          typeKey: "journal.originType",
-          titleKey: story.titleKey,
-          noteKey: "journal.originNote",
-        },
-      ];
-    });
+    setProgress((current) => ({
+      ...current,
+      selectedOrigin: story.id,
+      discoveries: current.discoveries.some((entry) => entry.id === story.id)
+        ? current.discoveries
+        : [
+            ...current.discoveries,
+            {
+              id: story.id,
+              typeKey: "journal.originType",
+              titleKey: story.titleKey,
+              noteKey: "journal.originNote",
+            },
+          ],
+    }));
   }
 
   function chooseWorld(world) {
-    setSelectedWorld(world.id);
-    setDiscoveries((current) =>
-      current.some((entry) => entry.id === `world-${world.id}`)
-        ? current
+    setProgress((current) => ({
+      ...current,
+      selectedWorld: world.id,
+      discoveries: current.discoveries.some((entry) => entry.id === `world-${world.id}`)
+        ? current.discoveries
         : [
-            ...current,
+            ...current.discoveries,
             {
               id: `world-${world.id}`,
               typeKey: "journal.worldType",
               titleKey: world.titleKey,
               noteKey: "journal.worldNote",
             },
-          ]
-    );
+          ],
+    }));
   }
 
-
   function recordExploration(point) {
-    const discoveryId = `exploration-${selectedWorld}-${point.id}`;
+    setProgress((current) => {
+      const discoveryId = `exploration-${current.selectedWorld}-${point.id}`;
+      if (current.discoveries.some((entry) => entry.id === discoveryId)) return current;
 
-    setDiscoveries((current) => {
-      if (current.some((entry) => entry.id === discoveryId)) return current;
-      return [
+      return {
         ...current,
-        {
-          id: discoveryId,
-          typeKey: "journal.explorationType",
-          titleKey: point.titleKey,
-          noteKey: point.noteKey,
-        },
-      ];
+        discoveries: [
+          ...current.discoveries,
+          {
+            id: discoveryId,
+            typeKey: "journal.explorationType",
+            titleKey: point.titleKey,
+            noteKey: point.noteKey,
+          },
+        ],
+      };
     });
   }
 
   function enterWorlds() {
-    setUnlockedWorlds(true);
+    setProgress((current) => ({ ...current, unlockedWorlds: true }));
     window.setTimeout(() => {
       document.getElementById("three-worlds")?.scrollIntoView({ behavior: "smooth" });
     }, 80);
