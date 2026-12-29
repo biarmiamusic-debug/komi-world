@@ -9,7 +9,7 @@ export default function WorldExplorer({ worldId, onDiscover }) {
   const activePoint = points.find((point) => point.id === activePointId) ?? points[0];
 
   useEffect(() => {
-    setActivePointId(points[0]?.id ?? null);
+    setActivePointId(explorationPoints[worldId]?.[0]?.id ?? null);
   }, [worldId]);
 
   function openPoint(point) {
