@@ -1,10 +1,14 @@
+import { useLanguage } from "../i18n/LanguageProvider.jsx";
+
 export default function AnimalMark({ type = "elk", className = "" }) {
+  const { t } = useLanguage();
+
   // Декоративные эскизы для прототипа, не копии исторических предметов.
   const common = {
     className: `animal-mark ${className}`,
     viewBox: "0 0 160 110",
     role: "img",
-    "aria-label": "Декоративный эскиз в духе древнего звериного искусства",
+    "aria-label": t("animalMark.label"),
   };
 
   if (type === "bird") {
