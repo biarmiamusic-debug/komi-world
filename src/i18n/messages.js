@@ -31,9 +31,9 @@ export const messages = {
 
     "origin.eyebrow": "ТРИ ДОРОГИ К ОДНОМУ ВОПРОСУ",
     "origin.title": "Как появился мир?",
-    "origin.description": "Выбери предание, с которого начнётся твоё знакомство с коми-зырянскими представлениями о сотворении мира.",
+    "origin.description": "Выбери тему для исследования, с которой начнётся знакомство с коми-зырянскими представлениями о сотворении мира.",
     "origin.researchNote": "Это демонстрационные темы. Конкретные версии, формулировки и географию записи мы уточним по этнографическим источникам.",
-    "origin.selected": "ТЫ ВЫБРАЛ ПРЕДАНИЕ",
+    "origin.selected": "ТЫ ВЫБРАЛ ТЕМУ",
     "origin.added": "ЗАПИСЬ ДОБАВЛЕНА В ДНЕВНИК",
     "origin.continue": "Увидеть устройство мира",
 
@@ -53,7 +53,7 @@ export const messages = {
     "chapter.one": "ГЛАВА I",
     "world.locked.eyebrow": "ДАЛЬШЕ — ЗА ПОВЕРХНОСТЬЮ ВОДЫ",
     "world.locked.title": "Мир ещё не открылся",
-    "world.locked.description": "Сначала выбери одно из преданий у озера.",
+    "world.locked.description": "Сначала выбери одну из тем у озера.",
     "world.locked.back": "Вернуться к озеру",
     "world.heading.eyebrow": "МИРОЗДАНИЕ И МИРОПРЕДСТАВЛЕНИЕ",
     "world.heading.first": "Три мира.",
@@ -89,7 +89,7 @@ export const messages = {
     "journal.title": "Дневник открытий",
     "journal.intro": "Здесь будут собираться истории, образы и слова, которые ты встретишь в пути.",
     "journal.empty.title": "Пока здесь пусто.",
-    "journal.empty.description": "Выбери предание у озера, чтобы сделать первую запись.",
+    "journal.empty.description": "Выбери тему у озера, чтобы сделать первую запись.",
     "explore.scene.eyebrow": "ПОЛЕ ДЛЯ ИССЛЕДОВАНИЯ",
     "explore.scene.intro": "Выбери одну из точек. Сейчас это направления поиска, а не готовые исторические утверждения.",
     "explore.scene.select": "ВЫБЕРИ ТОЧКУ НА КАРТЕ",
@@ -120,7 +120,7 @@ export const messages = {
     "journal.explorationNote": "Открыта исследовательская тема. Исторические сведения и конкретные примеры будут добавлены после проверки коми-зырянских источников.",
 
     "journal.footnote": "Дневник — часть игрового прототипа. Исторические сведения будут снабжены источниками.",
-    "journal.originType": "Предание · пролог",
+    "journal.originType": "Тема · пролог",
     "journal.worldType": "Мир · исследование",
     "journal.originNote": "Открыта первая запись. Содержание будет дополнено после проверки коми-зырянских источников.",
     "journal.worldNote": "Открыт уровень мироздания. Его содержание будет дополнено историческими и этнографическими материалами."
@@ -158,9 +158,9 @@ export const messages = {
 
     "origin.eyebrow": "THREE PATHS TO ONE QUESTION",
     "origin.title": "How did the world begin?",
-    "origin.description": "Choose a tale to begin exploring Komi-Zyrian ideas about the creation of the world.",
+    "origin.description": "Choose a research theme to begin exploring Komi-Zyrian ideas about the creation of the world.",
     "origin.researchNote": "These are illustrative themes. We will verify specific versions, wording, and recording locations against ethnographic sources.",
-    "origin.selected": "YOU CHOSE TALE",
+    "origin.selected": "YOU CHOSE A THEME",
     "origin.added": "ENTRY ADDED TO YOUR JOURNAL",
     "origin.continue": "Discover how the world is formed",
 
@@ -180,7 +180,7 @@ export const messages = {
     "chapter.one": "CHAPTER I",
     "world.locked.eyebrow": "BEYOND THE SURFACE OF THE WATER",
     "world.locked.title": "The world has not opened yet",
-    "world.locked.description": "First, choose one of the tales by the lake.",
+    "world.locked.description": "First, choose one of the themes by the lake.",
     "world.locked.back": "Return to the lake",
     "world.heading.eyebrow": "COSMOLOGY AND WORLDVIEW",
     "world.heading.first": "Three worlds.",
@@ -216,7 +216,7 @@ export const messages = {
     "journal.title": "Journal of discoveries",
     "journal.intro": "Stories, images, and words you encounter along the way will be gathered here.",
     "journal.empty.title": "Nothing here yet.",
-    "journal.empty.description": "Choose a tale by the lake to make your first entry.",
+    "journal.empty.description": "Choose one of the themes by the lake to make your first entry.",
     "explore.scene.eyebrow": "FIELD NOTES",
     "explore.scene.intro": "Choose a point to explore. These are research directions, not finished historical claims.",
     "explore.scene.select": "CHOOSE A POINT ON THE MAP",
@@ -247,7 +247,7 @@ export const messages = {
     "journal.explorationNote": "A research topic has been opened. Historical information and specific examples will be added after Komi-Zyrian sources have been checked.",
 
     "journal.footnote": "The journal is part of the game prototype. Historical information will include sources.",
-    "journal.originType": "Tale · prologue",
+    "journal.originType": "Theme · prologue",
     "journal.worldType": "World · exploration",
     "journal.originNote": "Your first entry is open. Its contents will be expanded after Komi-Zyrian sources have been checked.",
     "journal.worldNote": "A level of the cosmos has been discovered. Its contents will be expanded with historical and ethnographic material."
