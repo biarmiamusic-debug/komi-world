@@ -25,11 +25,3 @@
 }
 @keyframes sink { to { transform: translateY(var(--depth)); } }
 .lake-scene .lake-sky { bottom: 52%; }
-
-@media (prefers-reduced-motion: reduce) {
-  .aurora-curtain,
-  .hero-fog,
-  .glint {
-    animation: none !important;
-  }
-}
