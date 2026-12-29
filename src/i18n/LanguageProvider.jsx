@@ -30,7 +30,8 @@ export function LanguageProvider({ children }) {
   );
 
   useEffect(() => {
-    document.documentElement.lang = language;
+    // Until Komi-Zyrian text is translated, the kpv option uses Russian fallback content.
+    document.documentElement.lang = language === "kpv" ? "ru" : language;
     document.title = messages[language]?.["document.title"] ?? messages.ru["document.title"];
 
     try {
