@@ -1,19 +1,22 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useLanguage } from "../i18n/LanguageProvider.jsx";
 import { explorationPoints } from "../data/explorationData.js";
 
 export default function WorldExplorer({ worldId, onDiscover }) {
   const { t } = useLanguage();
   const points = explorationPoints[worldId] ?? [];
-  const [activePointId, setActivePointId] = useState(points[0]?.id ?? null);
-  const activePoint = points.find((point) => point.id === activePointId) ?? points[0];
+  const [selection, setSelection] = useState(() => ({
+    worldId,
+    pointId: explorationPoints[worldId]?.[0]?.id ?? null,
+  }));
 
-  useEffect(() => {
-    setActivePointId(explorationPoints[worldId]?.[0]?.id ?? null);
-  }, [worldId]);
+  const selectedPointId = selection.worldId === worldId
+    ? selection.pointId
+    : points[0]?.id ?? null;
+  const activePoint = points.find((point) => point.id === selectedPointId) ?? points[0];
 
   function openPoint(point) {
-    setActivePointId(point.id);
+    setSelection({ worldId, pointId: point.id });
     onDiscover(point);
   }
 
@@ -42,9 +45,9 @@ export default function WorldExplorer({ worldId, onDiscover }) {
           {points.map((point, index) => (
             <button
               key={point.id}
-              className={`explorer-marker explorer-marker-${index + 1} ${activePointId === point.id ? "explorer-marker-active" : ""}`}
+              className={`explorer-marker explorer-marker-${index + 1} ${selectedPointId === point.id ? "explorer-marker-active" : ""}`}
               onClick={() => openPoint(point)}
-              aria-pressed={activePointId === point.id}
+              aria-pressed={selectedPointId === point.id}
               aria-label={t(point.titleKey)}
             >
               <span>{String(index + 1).padStart(2, "0")}</span>
