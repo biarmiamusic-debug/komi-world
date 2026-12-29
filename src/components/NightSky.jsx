@@ -26,7 +26,9 @@ function Stars() {
   );
 }
 
-export default function NightSky() {\n  const { t } = useLanguage();
+export default function NightSky() {
+  const { t } = useLanguage();
+
   return (
     <section className="night-hero" id="beginning">
       <div className="aurora aurora-one" />
@@ -49,4 +51,3 @@ export default function NightSky() {\n  const { t } = useLanguage();
     </section>
   );
 }
-
