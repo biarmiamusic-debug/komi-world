@@ -7,6 +7,7 @@ import NightSky from "./components/NightSky.jsx";
 import LakeScene from "./components/LakeScene.jsx";
 import Journal from "./components/Journal.jsx";
 import LanguageSwitcher from "./components/LanguageSwitcher.jsx";
+import WorldExplorer from "./components/WorldExplorer.jsx";
 
 export default function App() {
   const { language, t } = useLanguage();
@@ -51,6 +52,24 @@ export default function App() {
             },
           ]
     );
+  }
+
+
+  function recordExploration(point) {
+    const discoveryId = `exploration-${selectedWorld}-${point.id}`;
+
+    setDiscoveries((current) => {
+      if (current.some((entry) => entry.id === discoveryId)) return current;
+      return [
+        ...current,
+        {
+          id: discoveryId,
+          typeKey: "journal.explorationType",
+          titleKey: point.titleKey,
+          noteKey: point.noteKey,
+        },
+      ];
+    });
   }
 
   function enterWorlds() {
@@ -219,6 +238,7 @@ export default function App() {
                   </div>
                 </div>
               </div>
+              <WorldExplorer worldId={selectedWorld} onDiscover={recordExploration} />
               <div className="cosmos-footnote">
                 <AnimalMark type="elk" />
                 <p>{t("world.note")}</p>
