@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { messages } from "./messages.js";
 
 const LanguageContext = createContext(null);
@@ -18,17 +18,20 @@ function getInitialLanguage() {
 export function LanguageProvider({ children }) {
   const [language, setLanguageState] = useState(getInitialLanguage);
 
-  const setLanguage = (nextLanguage) => {
+  const setLanguage = useCallback((nextLanguage) => {
     if (supportedLanguages.includes(nextLanguage)) {
       setLanguageState(nextLanguage);
     }
-  };
+  }, []);
 
-  const t = (key) => messages[language]?.[key] ?? messages.ru[key] ?? key;
+  const t = useCallback(
+    (key) => messages[language]?.[key] ?? messages.ru[key] ?? key,
+    [language]
+  );
 
   useEffect(() => {
     document.documentElement.lang = language;
-    document.title = t("document.title");
+    document.title = messages[language]?.["document.title"] ?? messages.ru["document.title"];
 
     try {
       window.localStorage.setItem("komi-world-language", language);
@@ -37,7 +40,7 @@ export function LanguageProvider({ children }) {
     }
   }, [language]);
 
-  const value = useMemo(() => ({ language, setLanguage, t }), [language]);
+  const value = useMemo(() => ({ language, setLanguage, t }), [language, setLanguage, t]);
 
   return (
     <LanguageContext.Provider value={value}>
