@@ -343,3 +343,304 @@ button { color: inherit; }
   .language-select { max-width: 100px; }
   .journal-trigger { padding: 8px 7px; }
 }
+
+
+/* Interactive field notes inside each world */
+.world-explorer {
+  margin: 64px auto 0;
+  padding-top: 35px;
+  border-top: 1px solid rgba(194, 171, 131, .18);
+}
+
+.explorer-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 28px;
+  margin-bottom: 24px;
+}
+
+.explorer-heading h3 {
+  margin: 7px 0 0;
+  color: #e6dfcd;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(31px, 4vw, 43px);
+  font-weight: 400;
+}
+
+.explorer-heading > p {
+  max-width: 390px;
+  margin: 0 0 4px;
+  color: #9eaa9e;
+  font-size: 10px;
+  line-height: 1.8;
+}
+
+.explorer-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(260px, .88fr);
+  gap: 14px;
+  align-items: stretch;
+}
+
+.explorer-landscape {
+  position: relative;
+  min-height: 350px;
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid rgba(197, 181, 145, .2);
+  background:
+    radial-gradient(ellipse at 50% 45%, rgba(139, 158, 132, .14), transparent 52%),
+    linear-gradient(145deg, #1a302f, #101d20 72%);
+}
+
+.explorer-landscape::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(5, 13, 17, .05), transparent 48%, rgba(5, 13, 17, .48));
+}
+
+.explorer-scenery {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.scenery-glow {
+  position: absolute;
+  left: 50%;
+  top: 36%;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgba(213, 198, 157, .23), rgba(163, 178, 148, .07) 38%, transparent 72%);
+  filter: blur(5px);
+}
+
+.scenery-shape,
+.scenery-line {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+}
+
+.explorer-landscape-upper {
+  background:
+    radial-gradient(ellipse at 53% 28%, rgba(111, 149, 145, .2), transparent 46%),
+    linear-gradient(150deg, #172b38, #101a25 70%, #1c3030);
+}
+
+.explorer-landscape-upper .scenery-glow {
+  top: 31%;
+  width: 185px;
+  height: 185px;
+  background: radial-gradient(circle, rgba(220, 219, 188, .3), rgba(143, 180, 170, .08) 42%, transparent 73%);
+}
+
+.explorer-landscape-upper .scenery-shape {
+  width: 270px;
+  height: 270px;
+  left: 50%;
+  top: 28%;
+  border: 1px solid rgba(195, 205, 176, .17);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.explorer-landscape-upper .scenery-shape-two {
+  width: 390px;
+  height: 130px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%) rotate(-22deg);
+}
+
+.explorer-landscape-upper .scenery-shape-three {
+  width: 420px;
+  height: 160px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%) rotate(24deg);
+}
+
+.explorer-landscape-middle {
+  background:
+    radial-gradient(ellipse at 50% 52%, rgba(135, 155, 111, .17), transparent 48%),
+    linear-gradient(180deg, #263c37, #1b312a 62%, #12211e);
+}
+
+.explorer-landscape-middle .scenery-glow { top: 54%; }
+
+.explorer-landscape-middle .scenery-shape {
+  bottom: -12%;
+  top: auto;
+  width: 34%;
+  height: 78%;
+  background: linear-gradient(180deg, rgba(83, 113, 84, .2), rgba(12, 28, 24, .92));
+  clip-path: polygon(50% 0, 64% 22%, 59% 22%, 75% 48%, 67% 48%, 93% 76%, 100% 100%, 0 100%, 8% 76%, 33% 48%, 25% 48%, 41% 22%, 36% 22%);
+}
+
+.explorer-landscape-middle .scenery-shape-one { left: -4%; }
+.explorer-landscape-middle .scenery-shape-two { left: 31%; width: 38%; height: 92%; opacity: .8; }
+.explorer-landscape-middle .scenery-shape-three { right: -5%; width: 37%; height: 83%; opacity: .7; }
+
+.explorer-landscape-lower {
+  background:
+    radial-gradient(ellipse at 49% 50%, rgba(75, 112, 110, .2), transparent 48%),
+    linear-gradient(180deg, #1b2c32, #101d22 60%, #0c171c);
+}
+
+.explorer-landscape-lower .scenery-glow {
+  top: 54%;
+  background: radial-gradient(circle, rgba(126, 164, 151, .19), rgba(58, 91, 93, .06) 44%, transparent 72%);
+}
+
+.explorer-landscape-lower .scenery-shape {
+  left: 50%;
+  top: 50%;
+  width: 280px;
+  height: 115px;
+  border: 1px solid rgba(168, 184, 160, .18);
+  border-radius: 50%;
+  transform: translate(-50%, -50%) rotate(-13deg);
+}
+
+.explorer-landscape-lower .scenery-shape-two {
+  width: 350px;
+  height: 175px;
+  transform: translate(-50%, -50%) rotate(18deg);
+}
+
+.explorer-landscape-lower .scenery-shape-three {
+  width: 425px;
+  height: 225px;
+  transform: translate(-50%, -50%) rotate(-25deg);
+}
+
+.explorer-marker {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 58px;
+  height: 38px;
+  padding: 0 10px;
+  border: 1px solid rgba(214, 195, 151, .48);
+  border-radius: 24px;
+  background: rgba(12, 25, 27, .72);
+  color: #d9c69d;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, .2);
+  cursor: pointer;
+  backdrop-filter: blur(7px);
+  transition: transform .2s, background .2s, border-color .2s, box-shadow .2s;
+}
+
+.explorer-marker:hover {
+  transform: translateY(-3px);
+  border-color: rgba(232, 211, 164, .85);
+}
+
+.explorer-marker-active {
+  border-color: #e0c58e;
+  background: rgba(94, 83, 59, .76);
+  color: #fff0c8;
+  box-shadow: 0 0 0 4px rgba(210, 182, 129, .1), 0 0 25px rgba(204, 173, 119, .2);
+}
+
+.explorer-marker span {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 18px;
+}
+
+.explorer-marker i {
+  font-size: 11px;
+  font-style: normal;
+}
+
+.explorer-marker-1 { left: 17%; top: 34%; }
+.explorer-marker-2 { left: 49%; top: 57%; }
+.explorer-marker-3 { right: 13%; top: 27%; }
+
+.explorer-landscape-caption {
+  position: absolute;
+  z-index: 2;
+  left: 17px;
+  bottom: 13px;
+  margin: 0;
+  color: rgba(222, 213, 185, .56);
+  font-size: 8px;
+  letter-spacing: .16em;
+}
+
+.explorer-detail {
+  position: relative;
+  min-height: 350px;
+  padding: 31px 29px 25px;
+  border: 1px solid rgba(197, 181, 145, .2);
+  background: linear-gradient(145deg, rgba(34, 51, 45, .88), rgba(17, 30, 29, .94));
+}
+
+.explorer-detail-number {
+  display: inline-block;
+  margin-top: 19px;
+  color: rgba(203, 175, 126, .72);
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px;
+}
+
+.explorer-detail h4 {
+  margin: 5px 0 13px;
+  color: #e6dfcd;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 31px;
+  line-height: 1.06;
+  font-weight: 400;
+}
+
+.explorer-detail > p:not(.eyebrow) {
+  margin: 0;
+  color: #aab5a6;
+  font-size: 11px;
+  line-height: 1.9;
+}
+
+.explorer-detail-foot {
+  position: absolute;
+  right: 24px;
+  bottom: 20px;
+  left: 29px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(197, 181, 145, .14);
+  color: rgba(197, 181, 145, .65);
+  font-size: 8px;
+  letter-spacing: .08em;
+}
+
+.explorer-journal-mark {
+  color: #c9a977;
+  font-size: 15px;
+}
+
+@media (max-width: 850px) {
+  .explorer-layout { grid-template-columns: 1fr; }
+  .explorer-detail { min-height: 275px; }
+}
+
+@media (max-width: 620px) {
+  .world-explorer { margin-top: 45px; padding-top: 27px; }
+  .explorer-heading { display: block; }
+  .explorer-heading > p { margin-top: 12px; }
+  .explorer-landscape { min-height: 285px; }
+  .explorer-detail { min-height: 285px; padding: 25px 22px 24px; }
+  .explorer-detail-foot { left: 22px; right: 20px; }
+  .explorer-marker-1 { left: 10%; }
+  .explorer-marker-3 { right: 8%; }
+}
