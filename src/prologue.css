@@ -1,0 +1,35 @@
+.night-hero { background: linear-gradient(180deg, #070e16 0%, #101a21 45%, #1d3a3a 72%, #19352d 100%); }
+.aurora-curtain { position: absolute; z-index: 1; top: 0; left: -8%; width: 116%; height: 82%; filter: blur(7px); mix-blend-mode: screen; animation: curtain 22s ease-in-out infinite alternate; }
+@keyframes curtain { from { transform: translateX(-3%) skewX(-5deg); opacity: .6; } to { transform: translateX(3%) skewX(6deg); opacity: .95; } }
+.forest { position: absolute; z-index: 2; left: 0; width: 100%; pointer-events: none; }
+.night-hero .forest { bottom: -1px; height: 48%; }
+.forest-far { fill: #2b4a44; }
+.forest-middle { fill: #19352d; }
+.forest-near { fill: #0b1a17; }
+.hero-fog { position: absolute; z-index: 2; left: -10%; bottom: 6%; width: 120%; height: 15%; background: radial-gradient(ellipse, rgba(185,174,145,.2), transparent 70%); filter: blur(14px); animation: mist-drift 28s ease-in-out infinite alternate; }
+
+.lake-scene { background: linear-gradient(180deg, #12201e 0%, #1d3a3a 30%, #52665b 48%, #19352d 49%, #101a21 100%); }
+.lake-scene .forest-far, .lake-scene .forest-middle { bottom: 52%; height: 30%; }
+.lake-scene .forest-middle { height: 24%; }
+.reflection { position: absolute; z-index: 2; left: 0; right: 0; top: 48%; height: 30%; transform: scaleY(-1); opacity: .5; filter: blur(2px); -webkit-mask-image: linear-gradient(0deg, transparent, #000 90%); mask-image: linear-gradient(0deg, transparent, #000 90%); }
+.reflection .forest { bottom: 0; height: 100%; fill: #0b1a17; }
+.glint { position: absolute; z-index: 3; left: 30%; right: 20%; top: 50%; bottom: 8%; background: repeating-linear-gradient(180deg, transparent 0 9px, rgba(198,168,117,.3) 10px, transparent 12px 23px); -webkit-mask-image: radial-gradient(ellipse at 65% 20%, #000, transparent 68%); mask-image: radial-gradient(ellipse at 65% 20%, #000, transparent 68%); animation: glint 8s ease-in-out infinite alternate; }
+@keyframes glint { from { transform: translateX(-12px); opacity: .5; } to { transform: translateX(12px); opacity: 1; } }
+.lake-scene .forest-near { z-index: 4; bottom: -12%; height: 55%; -webkit-mask-image: linear-gradient(90deg, #000 12%, transparent 34% 70%, #000 90%); mask-image: linear-gradient(90deg, #000 12%, transparent 34% 70%, #000 90%); }
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .night-hero .forest-far { animation: sink linear both; animation-timeline: scroll(); animation-range: 0 100vh; --depth: 55px; }
+    .night-hero .forest-middle { animation: sink linear both; animation-timeline: scroll(); animation-range: 0 100vh; --depth: 28px; }
+  }
+}
+@keyframes sink { to { transform: translateY(var(--depth)); } }
+.lake-scene .lake-sky { bottom: 52%; }
+
+@media (prefers-reduced-motion: reduce) {
+  .aurora-curtain,
+  .hero-fog,
+  .glint {
+    animation: none !important;
+  }
+}
