@@ -1,63 +1,58 @@
-// Сюжетные данные прототипа. Исторические формулировки требуют проверки по источникам.
+// Контент отделён от интерфейса. Переводы хранятся в src/i18n/messages.js.
+// Формулировки мифологических сюжетов остаются предварительными до проверки источников.
 
 export const originStories = [
   {
     id: "bird",
     number: "I",
-    title: "Птица и первозданная вода",
-    eyebrow: "Один из сюжетов для исследования",
-    description:
-      "В центре этого образа — птица и безбрежная вода. В разных северных космогонических преданиях мотив добывания земли из первозданной воды получает разные воплощения. Для версии о коми-зырянской традиции мы отдельно проверим запись, местность и источник.",
+    titleKey: "story.bird.title",
+    eyebrowKey: "story.bird.eyebrow",
+    descriptionKey: "story.bird.description",
     image: "bird",
-    prompt: "Что скрывается под гладью воды?",
+    promptKey: "story.bird.prompt",
   },
   {
     id: "two-forces",
     number: "II",
-    title: "Два начала",
-    eyebrow: "Тема для сопоставления преданий",
-    description:
-      "В некоторых рассказах о возникновении мира действуют два начала, чьи отношения определяют устройство нового мира. Здесь мы исследуем конкретные коми-зырянские варианты, не сводя их заранее к простой борьбе добра и зла.",
+    titleKey: "story.duality.title",
+    eyebrowKey: "story.duality.eyebrow",
+    descriptionKey: "story.duality.description",
     image: "duality",
-    prompt: "Может ли мир родиться из противостояния?",
+    promptKey: "story.duality.prompt",
   },
   {
     id: "earth",
     number: "III",
-    title: "Как появилась земля",
-    eyebrow: "Мотивы сотворения мира",
-    description:
-      "Земля, вода, небо и живые существа появляются не сразу. Мы соберём варианты рассказов о возникновении суши и устройства мира, указывая, где и кем они были записаны.",
+    titleKey: "story.earth.title",
+    eyebrowKey: "story.earth.eyebrow",
+    descriptionKey: "story.earth.description",
     image: "earth",
-    prompt: "Когда вода уступила место земле?",
+    promptKey: "story.earth.prompt",
   },
 ];
 
 export const worlds = [
   {
     id: "upper",
-    title: "Верхний мир",
-    subtitle: "Небо и то, что над нами",
-    description:
-      "Здесь начинается исследование небесного пространства, светил, птиц и образов, связанных с верхом мироздания. Конкретные персонажи и значения будем раскрывать по коми-зырянским источникам.",
+    titleKey: "world.upper.title",
+    subtitleKey: "world.upper.subtitle",
+    descriptionKey: "world.upper.description",
     symbol: "bird",
     accent: "sky",
   },
   {
     id: "middle",
-    title: "Средний мир",
-    subtitle: "Земля, где живут люди",
-    description:
-      "Леса, реки, животные, поселения и люди. Здесь мифологические представления соседствуют с историей, языком, промыслами, ремёслами, песнями и повседневной жизнью.",
+    titleKey: "world.middle.title",
+    subtitleKey: "world.middle.subtitle",
+    descriptionKey: "world.middle.description",
     symbol: "elk",
     accent: "earth",
   },
   {
     id: "lower",
-    title: "Нижний мир",
-    subtitle: "Глубина и иной мир",
-    description:
-      "Отправимся исследовать представления о нижнем пространстве, душе, смерти и загробном пути. Мы не будем изображать его просто как царство зла: важны конкретные сюжеты и то, как они различаются.",
+    titleKey: "world.lower.title",
+    subtitleKey: "world.lower.subtitle",
+    descriptionKey: "world.lower.description",
     symbol: "lizard",
     accent: "deep",
   },
