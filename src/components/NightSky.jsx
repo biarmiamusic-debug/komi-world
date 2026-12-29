@@ -1,3 +1,5 @@
+import { useLanguage } from "../i18n/LanguageProvider.jsx";
+
 function Stars() {
   const stars = Array.from({ length: 54 }, (_, index) => ({
     left: `${(index * 37 + 11) % 97}%`,
@@ -24,7 +26,7 @@ function Stars() {
   );
 }
 
-export default function NightSky() {
+export default function NightSky() {\n  const { t } = useLanguage();
   return (
     <section className="night-hero" id="beginning">
       <div className="aurora aurora-one" />
@@ -35,15 +37,15 @@ export default function NightSky() {
       <div className="distant-ridge ridge-back" />
       <div className="distant-ridge ridge-front" />
       <div className="hero-copy">
-        <p className="eyebrow">ИНТЕРАКТИВНОЕ ПУТЕШЕСТВИЕ</p>
-        <h1>Мир коми</h1>
-        <p className="hero-subtitle">Истории, которые хранит север</p>
+        <p className="eyebrow">{t("hero.eyebrow")}</p>
+        <h1>{t("hero.title")}</h1>
+        <p className="hero-subtitle">{t("hero.subtitle")}</p>
         <a className="scroll-cue" href="#lake">
-          <span>Спуститься к озеру</span>
+          <span>{t("hero.scroll")}</span>
           <i aria-hidden="true">↓</i>
         </a>
       </div>
-      <div className="hero-bottom-note">СЕВЕР · ПАМЯТЬ · МИРОЗДАНИЕ</div>
+      <div className="hero-bottom-note">{t("hero.footer")}</div>
     </section>
   );
 }
