@@ -1,4 +1,4 @@
-import { Aurora, Forest } from "./Scenery.jsx";
+import { Aurora } from "./Scenery.jsx";
 import { useLanguage } from "../i18n/LanguageProvider.jsx";
 
 function Stars() {
@@ -35,10 +35,6 @@ export default function NightSky() {
       <Aurora />
       <Stars />
       <div className="moon-haze" />
-      <Forest layer="far" />
-      <Forest layer="middle" />
-      <div className="hero-fog" />
-      <Forest layer="near" />
       <div className="hero-copy">
         <p className="eyebrow">{t("hero.eyebrow")}</p>
         <h1>{t("hero.title")}</h1>
