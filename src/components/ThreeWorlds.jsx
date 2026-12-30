@@ -38,6 +38,9 @@ export default function ThreeWorlds({ selectedWorld, onSelectWorld, onDiscover }
           </div>
           <div className="world-layer world-layer-lower">
             <span className="world-depth-glow" />
+            <svg className="world-roots" viewBox="0 0 1440 700" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M720 0 C680 150 540 190 500 360 S360 520 250 700 M720 0 C760 140 900 200 940 360 S1080 520 1190 700 M720 0 C700 190 650 300 680 700 M720 0 C740 180 790 320 760 700 M720 0 C600 100 420 130 300 300 S180 500 80 650 M720 0 C840 100 1020 130 1140 300 S1260 500 1360 650" />
+            </svg>
             <span className="world-layer-title">{t("world.lower.title")}</span>
           </div>
         </div>
