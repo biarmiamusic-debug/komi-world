@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import "./App.css";
 import { worlds } from "./data/worldData.js";
 import { useLanguage } from "./i18n/LanguageProvider.jsx";
-import AnimalMark from "./components/AnimalMark.jsx";
 import NightSky from "./components/NightSky.jsx";
 import LakeScene from "./components/LakeScene.jsx";
 import Journal from "./components/Journal.jsx";
@@ -51,7 +50,6 @@ export default function App() {
   const { language, t } = useLanguage();
   const [progress, setProgress] = useState(getInitialProgress);
   const [journalOpen, setJournalOpen] = useState(false);
-  const [voiceExpanded, setVoiceExpanded] = useState(false);
 
   useEffect(() => {
     try {
