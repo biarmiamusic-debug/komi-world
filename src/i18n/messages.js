@@ -126,7 +126,7 @@ export const messages = {
     "journal.worldNote": "Открыт уровень мироздания. Его содержание будет дополнено историческими и этнографическими материалами."
     "creation.aria": "Сотворение мира",
     "creation.scroll": "ПРОДОЛЖАЙ ПУТЕШЕСТВИЕ",
-    "creation.source": "СЮЖЕТ ПЕРЕДАН В ПЕРЕСКАЗЕ · ПЕЙЗАЖ — ХУДОЖЕСТВЕННОЕ РЕШЕНИЕ",
+    "creation.source": "ПЕРЕСКАЗ ПО А. С. СИДОРОВУ · ПЕЙЗАЖ — ХУДОЖЕСТВЕННОЕ РЕШЕНИЕ",
     "creation.1": "Берегов ещё нет. Только ночное небо, вода и голос.",
     "creation.2": "На первозданной воде появляются две птицы: лебедь и гагара.",
     "creation.3": "В этом пересказе Ен и Омöль предстают в облике птиц.",
@@ -264,7 +264,7 @@ export const messages = {
     "journal.worldNote": "A level of the cosmos has been discovered. Its contents will be expanded with historical and ethnographic material."
     "creation.aria": "The creation of the world",
     "creation.scroll": "CONTINUE THE JOURNEY",
-    "creation.source": "TOLD AS A RETELLING · THE LANDSCAPE IS AN ARTISTIC INTERPRETATION",
+    "creation.source": "RETELLING AFTER A. S. SIDOROV · THE LANDSCAPE IS AN ARTISTIC INTERPRETATION",
     "creation.1": "There are no shores yet. Only the night sky, water, and a voice.",
     "creation.2": "Two birds appear on the primordial water: a swan and a loon.",
     "creation.3": "In this retelling, Yen and Omöl appear in the form of birds.",
