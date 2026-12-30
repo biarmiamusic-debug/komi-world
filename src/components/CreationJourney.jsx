@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "../i18n/LanguageProvider.jsx";
+import { worlds } from "../data/worldData.js";
+import { explorationPoints } from "../data/explorationData.js";
 import "../journey.css";
 
 const captions = [
@@ -184,10 +186,13 @@ function drawRoots(ctx, width, height, progress, time) {
   ctx.restore();
 }
 
-export default function CreationJourney() {
+export default function CreationJourney({ onDiscover }) {
   const sectionRef = useRef(null);
   const canvasRef = useRef(null);
   const [activeCaption, setActiveCaption] = useState("creation.1");
+  const [level, setLevel] = useState("");
+  const [picked, setPicked] = useState(null);
+  const levelRef = useRef("");
   const activeCaptionRef = useRef("creation.1");
   const { t } = useLanguage();
 
@@ -256,6 +261,13 @@ export default function CreationJourney() {
       if (caption !== activeCaptionRef.current) {
         activeCaptionRef.current = caption;
         setActiveCaption(caption);
+      }
+
+      const nextLevel = p >= 1.22 && p < 1.52 ? "upper" : p >= 1.6 && p < 1.88 ? "middle" : p >= 2.06 ? "lower" : "";
+      if (nextLevel !== levelRef.current) {
+        levelRef.current = nextLevel;
+        setLevel(nextLevel);
+        setPicked(null);
       }
 
       const horizon = height * (0.62 - 0.075 * smooth(p, 0.58, 0.88));
@@ -380,6 +392,19 @@ export default function CreationJourney() {
       }
       ctx.globalAlpha = 1;
 
+      // Камера уходит под воду вслед за гагарой.
+      const under = smooth(p, 0.43, 0.48) * (1 - smooth(p, 0.56, 0.61));
+      if (under > 0) {
+        const water = ctx.createLinearGradient(0, 0, 0, height);
+        water.addColorStop(0, "#12343c");
+        water.addColorStop(1, "#010406");
+        ctx.save();
+        ctx.globalAlpha = under;
+        ctx.fillStyle = water;
+        ctx.fillRect(0, 0, width, height);
+        ctx.restore();
+      }
+
       // The loon continues the motion below the surface; rings follow its entry.
       if (underwater > 0) {
         const loonY = horizon + (height - horizon) * (0.13 + 0.56 * diveProgress);
@@ -425,13 +450,24 @@ export default function CreationJourney() {
       // Later scroll phases carry the same landscape upward, then descend into depth.
       if (upperTransition > 0) {
         ctx.save();
-        ctx.globalAlpha = upperTransition * 0.74;
-        const light = ctx.createLinearGradient(0, 0, width, height * 0.5);
-        light.addColorStop(0, "rgba(110,143,193,0)");
-        light.addColorStop(0.48, "rgba(110,143,193,.25)");
-        light.addColorStop(1, "rgba(110,143,193,0)");
-        ctx.fillStyle = light;
-        ctx.fillRect(0, 0, width, height * 0.68);
+        ctx.fillStyle = "#e8e2c9";
+        for (let i = 0; i < 160; i++) {
+          ctx.globalAlpha = upperTransition * (0.35 + 0.35 * Math.sin(time + i));
+          ctx.fillRect(((i * 0.6180339) % 1) * width, ((i * 0.4142135) % 1) * height * 0.8, 1.5, 1.5);
+        }
+        ctx.globalCompositeOperation = "screen";
+        for (let i = 0; i < 110; i++) {
+          const x = i / 109;
+          const y = height * (0.5 + 0.12 * Math.sin(x * 5 - time * 0.15) + 0.04 * Math.sin(x * 17 + time * 0.2));
+          const length = height * (0.18 + 0.24 * Math.abs(Math.sin(i * 0.27 + time * 0.1)));
+          const ray = ctx.createLinearGradient(0, y - length, 0, y);
+          ray.addColorStop(0, "rgba(123,143,192,0)");
+          ray.addColorStop(0.75, "rgba(111,196,154,.8)");
+          ray.addColorStop(1, "rgba(111,196,154,0)");
+          ctx.globalAlpha = upperTransition * (0.14 + 0.18 * Math.abs(Math.sin(i * 0.07 + time * 0.3)));
+          ctx.fillStyle = ray;
+          ctx.fillRect(x * width - width / 120, y - length, width / 60, length);
+        }
         ctx.restore();
       }
       if (lowerTransition > 0) {
@@ -467,19 +503,47 @@ export default function CreationJourney() {
   }, []);
 
   return (
-    <section className="creation-journey" ref={sectionRef} aria-label={t("creation.aria")}>
+    <section id="lake" className="creation-journey" ref={sectionRef} aria-label={t("creation.aria")}>
       <div className="creation-sticky">
         <canvas ref={canvasRef} aria-hidden="true" />
         <div className="creation-copy" aria-live="polite">
           {activeCaption && <p key={activeCaption}>{t(activeCaption)}</p>}
+          {!level && (
+            <>
           <span className="creation-source">{t("creation.source")}</span>
           <details className="creation-sources">
             <summary>{t("creation.sourcesButton")}</summary>
             <p>{t("creation.sourcesText")}</p>
             <a href="https://folklore.ee/sator/wp-content/uploads/2024/04/Sator_24_07.pdf" target="_blank" rel="noreferrer">П. Лимеров · статья 2024 года</a>
           </details>
+            </>
+          )}
         </div>
-        <div className="creation-scroll-cue">{t("creation.scroll")} ↓</div>
+        {!level && <div className="creation-scroll-cue">{t("creation.scroll")} ↓</div>}
+        {level && (
+          <>
+            {explorationPoints[level].map((point, index) => (
+              <button
+                key={point.id}
+                className={`world-hotspot hotspot-${index + 1}`}
+                aria-label={t(point.titleKey)}
+                aria-pressed={picked?.id === point.id}
+                onClick={() => {
+                  setPicked(point);
+                  onDiscover(point, worlds.find((world) => world.id === level));
+                }}
+              >
+                ✧<span>{t(point.titleKey)}</span>
+              </button>
+            ))}
+            {picked && (
+              <div className="world-card" aria-live="polite">
+                <h3>{t(picked.titleKey)}</h3>
+                <p>{t(picked.descriptionKey)}</p>
+              </div>
+            )}
+          </>
+        )}
       </div>
     </section>
   );

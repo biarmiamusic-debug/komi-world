@@ -3,11 +3,9 @@ import "./App.css";
 import { worlds } from "./data/worldData.js";
 import { useLanguage } from "./i18n/LanguageProvider.jsx";
 import NightSky from "./components/NightSky.jsx";
-import LakeScene from "./components/LakeScene.jsx";
 import Journal from "./components/Journal.jsx";
 import LanguageSwitcher from "./components/LanguageSwitcher.jsx";
 import CreationJourney from "./components/CreationJourney.jsx";
-import ThreeWorlds from "./components/ThreeWorlds.jsx";
 
 const PROGRESS_STORAGE_KEY = "komi-world-progress";
 
@@ -59,7 +57,7 @@ export default function App() {
     }
   }, [progress]);
 
-  const { selectedWorld, discoveries } = progress;
+  const { discoveries } = progress;
 
   function chooseWorld(world) {
     setProgress((current) => ({
@@ -121,14 +119,13 @@ export default function App() {
       </header>
 
       <NightSky />
-      <CreationJourney />
-      <LakeScene />
-      {language === "kpv" && <div className="translation-note" role="status">{t("language.kpvNotice")}</div>}
-      <ThreeWorlds
-        selectedWorld={selectedWorld}
-        onSelectWorld={chooseWorld}
-        onDiscover={recordExploration}
+      <CreationJourney
+        onDiscover={(point, world) => {
+          chooseWorld(world);
+          recordExploration(point);
+        }}
       />
+      {language === "kpv" && <div className="translation-note" role="status">{t("language.kpvNotice")}</div>}
 
       <section className="next-step section-wrap">
         <div className="next-step-ornament">✳</div>
