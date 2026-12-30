@@ -3,7 +3,7 @@ import { useLanguage } from "../i18n/LanguageProvider.jsx";
 import "../journey.css";
 
 const captions = [
-  ["creation.1", 0.02, 0.15],
+  ["creation.1", 0, 0.15],
   ["creation.2", 0.17, 0.29],
   ["creation.3", 0.31, 0.43],
   ["creation.4", 0.45, 0.57],
@@ -157,6 +157,11 @@ export default function CreationJourney() {
         <div className="creation-copy" aria-live="polite">
           {activeCaption && <p key={activeCaption}>{t(activeCaption)}</p>}
           <span className="creation-source">{t("creation.source")}</span>
+          <details className="creation-sources">
+            <summary>{t("creation.sourcesButton")}</summary>
+            <p>{t("creation.sourcesText")}</p>
+            <a href="https://folklore.ee/sator/wp-content/uploads/2024/04/Sator_24_07.pdf" target="_blank" rel="noreferrer">П. Лимеров · статья 2024 года</a>
+          </details>
         </div>
         <div className="creation-scroll-cue">{t("creation.scroll")} ↓</div>
       </div>
