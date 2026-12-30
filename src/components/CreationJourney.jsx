@@ -15,7 +15,8 @@ const captions = [
 export default function CreationJourney() {
   const sectionRef = useRef(null);
   const canvasRef = useRef(null);
-  const [progress, setProgress] = useState(0);
+  const [activeCaption, setActiveCaption] = useState("creation.1");
+  const activeCaptionRef = useRef("creation.1");
   const { t } = useLanguage();
 
   useEffect(() => {
@@ -32,7 +33,11 @@ export default function CreationJourney() {
     };
     const draw = () => {
       current += (target - current) * (reduced ? 1 : 0.075);
-      setProgress(current);
+      const caption = captions.find((entry) => current >= entry[1] && current < entry[2])?.[0] ?? "";
+      if (caption !== activeCaptionRef.current) {
+        activeCaptionRef.current = caption;
+        setActiveCaption(caption);
+      }
       const canvas = canvasRef.current;
       if (canvas) {
         const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
@@ -78,6 +83,7 @@ export default function CreationJourney() {
 
         if (p > 0.16 && p < 0.48) {
           const birds = Math.min(1, smooth(0.15, 0.2)) * (1 - smooth(0.41, 0.49));
+          ctx.save();
           ctx.globalAlpha = birds;
           const y = waterLine - 8;
           ctx.fillStyle = "#e4e9e4";
@@ -88,7 +94,7 @@ export default function CreationJourney() {
           ctx.fillStyle = "#071116";
           ctx.beginPath(); ctx.ellipse(w * 0.65, y + 2, 31, 11, -0.08, 0, Math.PI * 2); ctx.fill();
           ctx.beginPath(); ctx.arc(w * 0.62, y - 12, 8, 0, Math.PI * 2); ctx.fill();
-          ctx.globalAlpha = 1;
+          ctx.restore();
         }
 
         if (dive > 0) {
@@ -144,7 +150,6 @@ export default function CreationJourney() {
     };
   }, []);
 
-  const activeCaption = captions.find((entry) => progress >= entry[1] && progress < entry[2])?.[0];
   return (
     <section className="creation-journey" ref={sectionRef} aria-label={t("creation.aria")}>
       <div className="creation-sticky">
