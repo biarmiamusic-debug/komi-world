@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Мир коми: сотворение (черновик)</title>
+<meta name="claude:search" content="Черновой прототип интерактивного путешествия. Прокрутка на весь экран ведёт от первозданной воды к появлению земли, леса и северного сияния.">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Noto+Sans:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;background:#050a10;color:#eee8d6;font-family:"Noto Sans",sans-serif;height:1500vh}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+.line{position:fixed;left:6%;right:6%;top:24%;text-align:center;font:400 clamp(26px,4.4vw,52px)/1.25 "Cormorant Garamond",serif;text-shadow:0 2px 20px #000;opacity:0;pointer-events:none}
+#tales{position:fixed;left:16px;right:16px;bottom:14%;display:flex;flex-wrap:wrap;gap:12px;justify-content:center;visibility:hidden;opacity:0;transition:opacity .5s}
+button{padding:14px 22px;background:rgba(10,22,28,.7);color:#eee8d6;border:1px solid rgba(198,168,117,.45);font:400 20px "Cormorant Garamond",serif;cursor:pointer}
+button[aria-pressed=true]{border-color:#c6a875;color:#ffe9b5;background:rgba(80,66,35,.6)}
+small{position:fixed;left:0;right:0;bottom:env(safe-area-inset-bottom,0px);padding:10px;text-align:center;font-size:11px;letter-spacing:.14em;color:#b9ae91;opacity:.75}
+#finds button{position:fixed;border-radius:50%;width:48px;height:48px;padding:0;box-shadow:0 0 24px 6px rgba(198,168,117,.35);animation:breathe 3s ease-in-out infinite}
+@keyframes breathe{50%{box-shadow:0 0 36px 12px rgba(198,168,117,.5)}}
+@media (prefers-reduced-motion:reduce){#finds button{animation:none}}
+aside{position:fixed;background:rgba(8,18,24,.92);border:1px solid rgba(198,168,117,.35);padding:16px 20px;line-height:1.6;font-size:14px}
+#card{left:16px;right:16px;bottom:52px;max-width:460px;margin:auto}
+#diary{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:12px;font-size:17px;padding:8px 14px}
+#list{top:calc(64px + env(safe-area-inset-top,0px));right:12px;width:min(300px,80vw)}
+</style>
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+<div class="line" data-a="-0.1" data-b="0.1">Берега ещё нет.<br>Только вода и мгла.</div>
+<div class="line" data-a="0.14" data-b="0.27">На воде двое:<br>лебедь и гагара.</div>
+<div class="line" data-a="0.3" data-b="0.41">Это Ен и Омöль.</div>
+<div class="line" data-a="0.46" data-b="0.56">Гагара уходит в глубину<br>за землёй.</div>
+<div class="line" data-a="0.61" data-b="0.72">Из добытой земли<br>рождается суша.</div>
+<div class="line" data-a="0.76" data-b="0.88">Ен и Омöль творят<br>землю и небо.</div>
+<div class="line" data-a="0.92" data-b="1.08">Земля достаётся Ену.<br>Омöлю остаётся отверстие от кола.</div>
+<div class="line" data-a="1.24" data-b="1.44">Выше. Туда, где горит небо.</div>
+<div class="line" data-a="1.64" data-b="1.82">Снова земля. Лес и вода.</div>
+<div class="line" data-a="2.06" data-b="2.22">Ниже. Во владения Омöля.</div>
+<div class="line" data-a="2.27" data-b="3">Путь к людям ещё впереди.</div>
+<div id="tales"></div>
+<div id="finds"></div>
+<aside id="card" hidden></aside>
+<button id="diary" aria-expanded="false">Дневник 0</button>
+<aside id="list" hidden></aside>
+<style>
+#room{position:fixed;inset:0;z-index:5;background:#02060a;visibility:hidden;opacity:0;transform:scale(.15);transition:transform .9s,opacity .9s,visibility .9s}
+#room.open{visibility:visible;opacity:1;transform:none}
+#room button.spot{position:absolute;transform:translate(-50%,-50%);border-radius:50%;width:56px;height:56px;padding:0;box-shadow:0 0 30px 8px rgba(140,200,185,.35)}
+#back{position:absolute;left:12px;top:calc(12px + env(safe-area-inset-top,0px));font-size:17px;padding:8px 14px}
+#say{position:absolute;left:16px;right:16px;bottom:calc(32px + env(safe-area-inset-bottom,0px));max-width:520px;margin:auto;text-align:center;font:400 22px/1.4 "Cormorant Garamond",serif;text-shadow:0 2px 12px #000}
+@media (prefers-reduced-motion:reduce){#room{transition:none}}
+</style>
+<div id="room" role="dialog" aria-modal="true" aria-label="Душа и загробные представления">
+<canvas id="r" aria-hidden="true"></canvas>
+<button id="back">← Назад к мирам</button>
+<button class="spot" style="left:50%;top:40%" data-n="Дальний свет" data-t="Здесь будет то, что записано о пути души после смерти.">✧</button>
+<button class="spot" style="left:22%;top:66%" data-n="Тихая вода" data-t="Здесь будет то, что записано о границе между миром живых и мёртвых.">✧</button>
+<button class="spot" style="left:76%;top:70%" data-n="Туман" data-t="Здесь будет то, что записано о поминальных обычаях.">✧</button>
+<div id="say" aria-live="polite"></div>
+</div>
+<button id="from" aria-expanded="false">✧ Откуда это</button>
+<aside id="src" hidden></aside>
+<style>#from{position:fixed;left:12px;top:calc(12px + env(safe-area-inset-top,0px));font-size:17px;padding:8px 14px}
+#src{left:12px;top:calc(64px + env(safe-area-inset-top,0px));width:min(380px,calc(100vw - 66px));max-height:65vh;overflow:auto;z-index:4}
+#src a{color:#e6cf98}</style>
+<small id="hint">ЧЕРНОВИК · ПРОКРУЧИВАЙ ВНИЗ ↓</small>
+<script>
+const found=new Set(),diary=document.getElementById('diary'),list=document.getElementById('list'),card=document.getElementById('card');
+function note(n){found.add(n);diary.textContent='Дневник '+found.size;list.innerHTML=[...found].join('<br>')+'<br><em>Пейзажи миров: художественное решение, а не реконструкция преданий.</em>'}
+diary.onclick=()=>{list.hidden=!list.hidden;diary.setAttribute('aria-expanded',!list.hidden)};
+const finds=[['Светила и небесные явления',1.29,1.5,28,48],['Птицы и полёт',1.29,1.5,70,58],['Лес и животный мир',1.66,1.84,24,56],['Реки, озёра и рыболовство',1.66,1.84,62,80],['Душа и загробные представления',2.09,3,30,52],['Память и обряды',2.09,3,68,66]].map(([name,a,b,x,y])=>{
+  const el=document.createElement('button');el.setAttribute('aria-label',name);el.textContent='✧';el.style.cssText='left:'+x+'%;top:'+y+'%;visibility:hidden';
+  el.onclick=()=>{note(name);card.hidden=false;card.innerHTML='<b>'+name+'</b><br>Тема для исследования. Сведения появятся после проверки источников.';card.dataset.a=a;card.dataset.b=b};
+  document.getElementById('finds').append(el);return{el,a,b}});
+const c=document.getElementById('c'),g=c.getContext('2d'),tales=document.getElementById('tales'),hint=document.getElementById('hint');
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+[].forEach((name,i)=>{
+  const b=document.createElement('button');b.textContent=name;b.setAttribute('aria-pressed',i===0);
+  b.onclick=()=>{note(name);[...tales.children].forEach(x=>x.setAttribute('aria-pressed',x===b));hint.textContent='ЧЕРНОВИК · ВЫБРАНО: '+name.toUpperCase()+' · ПРОКРУЧИВАЙ ДАЛЬШЕ ↓'};
+  tales.append(b)});
+let W,H,p=0,seed=7;
+const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const many=(n,f)=>Array.from({length:n},f);
+const stars=many(160,()=>[rnd(),rnd()*.55,rnd()*1.4+.3,rnd()*6]);
+const waves=many(420,()=>[rnd(),Math.pow(rnd(),1.6),rnd()*6,.4+rnd()]);
+const trees=[...many(170,()=>({x:rnd(),far:1,h:.035+rnd()*.06,d:rnd()*.5})),...many(46,i=>({x:i%2?rnd()*.24:1-rnd()*.24,far:0,h:.1+rnd()*.17,d:rnd()*.5}))];
+const roots=many(9,(_,i)=>{let x=(i+rnd())/9;return{w:1+rnd()*5,pts:many(8+Math.floor(rnd()*6),(_,j)=>[x+=(rnd()-.5)*.06,j])}});
+const clamp=v=>Math.max(0,Math.min(1,v));
+const ramp=(a,b)=>{const t=clamp((p-a)/(b-a));return t*t*(3-2*t)};
+function size(){const r=Math.min(devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;c.width=W*r;c.height=H*r;g.setTransform(r,0,0,r,0,0)}
+addEventListener('resize',size);size();
+function gradient(y0,y1,stops){const gr=g.createLinearGradient(0,y0,0,y1);stops.forEach((s,i)=>gr.addColorStop(i/(stops.length-1),s));return gr}
+function glow(x,y,r,color){const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,color);gr.addColorStop(1,'transparent');g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2)}
+function spruce(x,y,h){const w=h*.34;g.beginPath();g.moveTo(x,y-h);
+  for(let i=1;i<=7;i++){const yy=y-h+h*i/7,hw=w*i/14;g.lineTo(x+hw,yy);g.lineTo(x+hw*.4,yy-h*.05)}
+  g.lineTo(x,y);
+  for(let i=7;i>=1;i--){const yy=y-h+h*i/7,hw=w*i/14;g.lineTo(x-hw*.4,yy-h*.05);g.lineTo(x-hw,yy)}
+  g.fill()}
+function hill(hz,rise,color,amp,phase){g.fillStyle=color;g.beginPath();g.moveTo(0,hz);
+  for(let i=0;i<=80;i++){const x=i/80;g.lineTo(x*W,hz-rise*amp*H*(.6+.25*Math.sin(x*9+phase)+.15*Math.sin(x*23+phase*2)))}
+  g.lineTo(W,hz);g.fill()}
+function oval(x,y,a,b,c){g.fillStyle=c;g.beginPath();g.ellipse(x,y,a,b,0,0,7);g.fill()}
+function swan(x,y,k){const c='#e6ebe8';oval(x,y,k,k*.4,c);g.strokeStyle=c;g.lineWidth=k*.2;g.lineCap='round';g.beginPath();g.moveTo(x+k*.7,y);g.bezierCurveTo(x+k*1.4,y-k*.3,x+k*.6,y-k*.8,x+k*1.1,y-k*1.1);g.stroke();oval(x+k*1.2,y-k*1.1,k*.2,k*.13,c);oval(x+k*1.42,y-k*1.07,k*.13,k*.05,'#c6a875');g.fillStyle=c;g.beginPath();g.moveTo(x-k*.7,y-k*.25);g.lineTo(x-k*1.3,y-k*.45);g.lineTo(x-k*.8,y+k*.15);g.fill();g.lineCap='butt'}
+function loon(x,y,k,turn){g.save();g.translate(x,y);g.rotate(turn);const c='#081014';g.shadowColor='#9fc0c4';g.shadowBlur=8;oval(0,0,k,k*.33,c);oval(-k*.95,-k*.38,k*.3,k*.22,c);oval(-k*.72,-k*.18,k*.3,k*.24,c);g.fillStyle=c;g.beginPath();g.moveTo(-k*1.15,-k*.46);g.lineTo(-k*1.65,-k*.34);g.lineTo(-k*1.15,-k*.3);g.fill();g.shadowBlur=0;g.fillStyle='#cfdcdc';for(let i=0;i<9;i++)g.fillRect(-k*.3+i*k*.11,-k*.15+(i%3)*k*.08,2,2);g.restore()}
+function chapter(t,hz){const k=Math.min(W,H)*.07,y=hz+(H-hz)*.32+Math.sin(t)*3,u=ramp(.43,.48)*(1-ramp(.56,.62)),two=ramp(.11,.17);
+  if(p>.3&&p<1&&!found.has('Ен и Омöль'))note('Ен и Омöль');
+  g.globalAlpha=two*(1-ramp(.66,.72));if(g.globalAlpha>0)swan(W*.34,y,k);
+  g.globalAlpha=two*(1-ramp(.42,.45));if(g.globalAlpha>0)loon(W*.66,y+ramp(.4,.45)*k,k,-ramp(.4,.45));
+  if(u>0){g.globalAlpha=u;g.fillStyle=gradient(0,H,['#12343c','#06161e','#010406']);g.fillRect(0,0,W,H);
+    const d=ramp(.45,.54);glow(W*.5,H*.9,H*.25,'rgba(198,168,117,.5)');loon(W*.55,H*(.2+.55*d),k*1.3,-1.25);
+    g.fillStyle='#bfe0d8';for(let i=0;i<30;i++)g.fillRect(W*.55+Math.sin(i*7+t)*k,H*((i*.031-t*.05)%1+1)%(H*(.2+.55*d)),2,2);
+    if(d>.9)oval(W*.5,H*.83,k*.3,k*.16,'#c6a875')}
+  g.globalAlpha=ramp(.9,.95);if(g.globalAlpha>0){const x=W*.6,yy=hz+(H-hz)*.2;oval(x,yy,k*.7,k*.18,'#000');g.strokeStyle='#8a7452';g.lineWidth=5;g.beginPath();g.moveTo(x+k*.9,yy);g.lineTo(x+k*1.2,yy-k);g.stroke()}
+  g.globalAlpha=1}
+function draw(ms){
+  p+=(Math.min(2.34,scrollY/(6*innerHeight))-p)*(calm?1:.07);
+  const t=calm?0:ms/1000,hz=H*(.66-.08*ramp(.55,.75)),sky=ramp(.55,.85),land=ramp(.56,.72),grow=ramp(.7,.88);
+  const up=ramp(1.08,1.28)*(1-ramp(1.48,1.66)),down=ramp(1.86,2.08);
+  g.fillStyle='#03070d';g.fillRect(0,0,W,H);
+  g.save();g.translate(0,H*(.8*up-down));
+  g.fillStyle=gradient(0,hz,['#03070d',sky>.5?'#102430':'#0a141c',sky>.5?'#4d665e':'#1c2b30']);g.fillRect(0,0,W,hz+1);
+  g.fillStyle='#e8e2c9';
+  for(const [x,y,r,f] of stars){g.globalAlpha=ramp(.2,.75)*(.5+.5*Math.sin(t+f));g.fillRect(x*W,y*H,r,r)}
+  if(sky>0){g.globalCompositeOperation='screen';
+    for(let i=0;i<110;i++){const x=i/109,y=H*(.27+.09*Math.sin(x*7+t*.12)+.03*Math.sin(x*19-t*.2)),len=H*(.1+.17*Math.abs(Math.sin(i*.31+t*.1)));
+      g.globalAlpha=sky*(.12+.14*Math.abs(Math.sin(i*.09+t*.25)));g.fillStyle=gradient(y-len,y,['transparent','#6fc49a','transparent']);g.fillRect(x*W-W/120,y-len,W/60,len)}
+    g.globalCompositeOperation='source-over'}
+  g.globalAlpha=1;
+  g.fillStyle=gradient(hz,H,[sky>.5?'#2f4a45':'#162630','#0b1b22','#03080c']);g.fillRect(0,hz,W,H-hz);
+  if(land>0){
+    hill(hz,land,'#2b4a44',.085,1);
+    g.fillStyle='#24403a';
+    for(const q of trees)if(q.far)spruce(q.x*W,hz-land*H*.012,q.h*H*clamp(grow*1.5-q.d));
+    hill(hz,land,'#17302b',.032,4);
+    g.save();g.globalAlpha=.28;g.translate(0,hz*2);g.scale(1,-1);g.fillStyle='#04100f';
+    for(const q of trees)if(q.far)spruce(q.x*W,hz,q.h*H*clamp(grow*1.5-q.d));
+    g.restore();
+  }
+  g.strokeStyle='#b9c4ae';g.lineWidth=1;
+  for(const [x,d,f,s] of waves){const y=hz+d*(H-hz),len=(8+d*70)*s,xx=x*W+Math.sin(t*.5+f)*14*(d+.2);
+    g.globalAlpha=(.05+.14*(1-d))*(.5+.5*Math.sin(t*s+f));g.beginPath();g.moveTo(xx-len/2,y);g.lineTo(xx+len/2,y);g.stroke()}
+  g.globalAlpha=1;
+  const dive=ramp(.44,.52)*(1-ramp(.6,.68));
+  if(dive>0)for(let i=0;i<5;i++){const k=((p-.44)*9+i/5+t*.12)%1;g.globalAlpha=dive*(1-k)*.7;g.beginPath();g.ellipse(W/2,hz+(H-hz)*.4,k*W*.35+4,k*H*.07+2,0,0,7);g.stroke()}
+  g.globalAlpha=1;
+  for(let i=0;i<5;i++)glow(((i*.27+t*.008)%1.3-.15)*W,hz+Math.sin(i*3)*H*.03,W*.22,'rgba(150,165,155,'+(.16*(1-.6*sky))+')');
+  g.fillStyle='#06120f';
+  for(const q of trees)if(!q.far){const h=q.h*H*clamp(grow*1.5-q.d);if(h>1)spruce(q.x*W,H*1.02,h*1.6)}
+  const fire=0;
+  if(fire>0){g.globalCompositeOperation='screen';g.globalAlpha=fire;const f=1+.15*Math.sin(t*7)+.08*Math.sin(t*13);
+    glow(W*.62,hz-H*.008,36*f,'#e9a24a');glow(W*.62,hz+H*.03,20*f,'rgba(233,162,74,.5)');g.globalCompositeOperation='source-over';g.globalAlpha=1}
+  chapter(t,hz);
+  g.restore();
+  if(up>0){g.fillStyle='#e8e2c9';for(const [x,y,r,f] of stars){g.globalAlpha=up*(.5+.5*Math.sin(t+f));g.fillRect(x*W,y*1.7*H,r*1.3,r*1.3)}
+    g.globalCompositeOperation='screen';
+    for(let i=0;i<110;i++){const x=i/109,y=H*(.55+.13*Math.sin(x*5-t*.15)+.04*Math.sin(x*17+t*.2)),len=H*(.2+.25*Math.abs(Math.sin(i*.27+t*.1)));
+      g.globalAlpha=up*(.12+.16*Math.abs(Math.sin(i*.07+t*.3)));g.fillStyle=gradient(y-len,y,['transparent','#7b8fc0','#6fc49a','transparent']);g.fillRect(x*W-W/120,y-len,W/60,len)}
+    g.globalCompositeOperation='source-over';g.globalAlpha=1}
+  if(down>0){const top=H*(1-down);
+    g.fillStyle=gradient(top,top+H,['#03080c','#0a2028','#02060a']);g.fillRect(0,top,W,H);
+    glow(W*.5,top+H*.65,Math.max(W,H)*.45,'rgba(70,140,130,'+.22*down+')');
+    g.strokeStyle='#1d342c';g.lineCap='round';
+    for(const q of roots){let px=q.pts[0][0]*W,py=top;for(const [x,j] of q.pts){const nx=x*W+Math.sin(t*.4+j)*3,ny=top+j*H*.045;g.lineWidth=q.w*(1-j/15);g.beginPath();g.moveTo(px,py);g.quadraticCurveTo(px,(py+ny)/2,nx,ny);g.stroke();px=nx;py=ny}}
+    g.fillStyle='#a9d6c4';for(const [x,y,r,f] of stars){g.globalAlpha=down*.35;g.fillRect(x*W+Math.sin(t*.6+f)*12,top+(((y*1.8-t*.012*r)%1+1)%1)*H,r,r)}
+    g.globalAlpha=1;g.lineCap='butt'}
+  for(const q of finds)q.el.style.visibility=p>q.a&&p<q.b?'visible':'hidden';
+  if(!card.hidden&&(p<card.dataset.a-.03||p>+card.dataset.b+.03))card.hidden=true;
+  for(const el of document.querySelectorAll('.line')){const a=+el.dataset.a,b=+el.dataset.b;el.style.opacity=Math.min(clamp((p-a)/.035),clamp((b-p)/.035))}
+  const choose=p>.27&&p<.44;tales.style.visibility=choose?'visible':'hidden';tales.style.opacity=choose?1:0;
+  requestAnimationFrame(draw)}
+requestAnimationFrame(draw);
+
+const room=document.getElementById('room'),rc=document.getElementById('r'),r=rc.getContext('2d'),say=document.getElementById('say'),soul=finds[4].el;
+let touched=null,since=0;
+function halo(x,y,rad,color){const q=r.createRadialGradient(x,y,0,x,y,rad);q.addColorStop(0,color);q.addColorStop(1,'transparent');r.fillStyle=q;r.fillRect(x-rad,y-rad,rad*2,rad*2)}
+function inside(ms){
+  if(!room.classList.contains('open'))return;
+  if(rc.width!==innerWidth||rc.height!==innerHeight){rc.width=innerWidth;rc.height=innerHeight}
+  const w=rc.width,h=rc.height,t=calm?0:ms/1000,hz=h*.48;
+  const q=r.createLinearGradient(0,0,0,h);q.addColorStop(0,'#02060a');q.addColorStop(.48,'#14343a');q.addColorStop(.5,'#0a2028');q.addColorStop(1,'#02060a');r.fillStyle=q;r.fillRect(0,0,w,h);
+  halo(w*.5,h*.4,h*(.2+.02*Math.sin(t))+(touched==='Дальний свет'?h*.15:0),'rgba(230,215,160,.45)');
+  r.strokeStyle='#8fbcb0';
+  for(const [x,d,f,s] of waves){const y=hz+d*(h-hz),xx=x*w+Math.sin(t*.4+f)*18;r.globalAlpha=(.04+.12*(1-d))*(.5+.5*Math.sin(t*s+f));r.beginPath();r.moveTo(xx-20*s,y);r.lineTo(xx+20*s,y);r.stroke()}
+  if(touched==='Тихая вода')for(let i=0;i<4;i++){const k=(t*.2+i/4)%1;r.globalAlpha=(1-k)*.6;r.beginPath();r.ellipse(w*.22,h*.66,k*w*.3+4,k*h*.08+2,0,0,7);r.stroke()}
+  r.fillStyle='#d8e8c8';
+  for(const [x,y,s,f] of stars){r.globalAlpha=.25+.2*Math.sin(t+f);r.fillRect(x*w+Math.sin(t*.5+f)*14,(((y*1.8-t*.015*s)%1+1)%1)*h,s+1,s+1)}
+  r.globalAlpha=1;
+  for(let i=0;i<6;i++)halo(((i*.23+t*.012)%1.3-.15)*w,hz+Math.sin(i*2)*h*.06,w*.25,'rgba(150,180,170,'+(touched==='Туман'?.28:.13)+')');
+  requestAnimationFrame(inside)}
+function leave(){room.classList.remove('open');document.documentElement.style.overflow='';soul.focus({preventScroll:true})}
+soul.addEventListener('click',()=>{card.hidden=true;list.hidden=true;touched=null;say.textContent='Коснись огней.';room.style.transformOrigin=soul.style.left+' '+soul.style.top;room.classList.add('open');document.documentElement.style.overflow='hidden';setTimeout(()=>document.getElementById('back').focus(),100);requestAnimationFrame(inside)});
+document.getElementById('back').onclick=leave;
+addEventListener('keydown',e=>{if(e.key==='Escape'&&room.classList.contains('open'))leave()});
+for(const b of room.querySelectorAll('.spot'))b.onclick=()=>{touched=b.dataset.n;say.textContent=b.dataset.t;note(b.dataset.n)};
+
+const levels=[
+  {name:'Начало',at:.35,from:0,to:9,bg:'#122029',gap:10,places:['Ен и Омöль','Другие предания']},
+  {name:'Небо',at:1.36,from:1.26,to:1.55,bg:'radial-gradient(1px 1px at 8px 9px,#fff,transparent) 0 0/53px 37px,linear-gradient(#10336e,#1f569c)',places:['Светила и небесные явления','Птицы и полёт']},
+  {name:'Земля',at:1.74,from:1.64,to:1.86,bg:'linear-gradient(60deg,transparent 64%,#124028 65%) 0 100%/16px 26px repeat-x,linear-gradient(-60deg,transparent 64%,#124028 65%) 0 100%/16px 26px repeat-x,#216a43',places:['Лес и животный мир','Реки, озёра и рыболовство']},
+  {name:'Глубина',at:2.2,from:2.08,to:9,bg:'radial-gradient(2px 2px at 10px 12px,#8fabc2,transparent) 0 0/41px 33px,linear-gradient(#f4f7f9,#cbdbe7)',ink:'#132430',places:['Душа и загробные представления','Память и обряды','Дальний свет','Тихая вода','Туман']}];
+const seen=new Set(['Начало']);
+list.style.cssText='width:min(360px,calc(100vw - 58px));max-height:70vh;overflow:auto;z-index:6';
+function render(){list.innerHTML=levels.map((v,i)=>{
+  if(!seen.has(v.name))return '<div style="padding:26px;text-align:center;background:radial-gradient(ellipse,rgba(150,160,158,.92),rgba(60,72,74,.82)),'+v.bg+';color:#fff">туман…</div>';
+  return '<div style="margin-bottom:'+(v.gap||0)+'px;padding:14px 10px 30px;color:'+(v.ink||'#fff')+';background:'+v.bg+'"><button data-i="'+i+'" style="width:100%;padding:8px">'+v.name+' · вернуться →</button>'+v.places.filter(n=>found.has(n)).map(n=>'<div>✧ '+n+'</div>').join('')+'</div>'}).join('')+'<em>Уровни миров: художественное решение, а не реконструкция преданий.</em>'}
+const plain=note;note=n=>{plain(n);render()};
+function visit(){const q=scrollY/(6*innerHeight);for(const v of levels)if(q>v.from&&q<v.to&&!seen.has(v.name)){seen.add(v.name);render()}}
+addEventListener('scroll',visit,{passive:true});
+list.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;list.hidden=true;diary.setAttribute('aria-expanded',false);scrollTo(0,levels[b.dataset.i].at*6*innerHeight)});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!list.hidden){list.hidden=true;diary.setAttribute('aria-expanded',false);diary.focus()}});
+render();visit();
+
+const from=document.getElementById('from'),src=document.getElementById('src');
+const base='Пересказ А. С. Сидорова о лебеде и гагаре (издание 1997 г., с. 238–239), приводится в статье П. Лимерова 2024 г.';
+const art='<br><a target="_blank" rel="noopener" href="https://folklore.ee/sator/wp-content/uploads/2024/04/Sator_24_07.pdf">Статья Лимерова</a>';
+function origin(){return p<.12?'Образ первозданного океана взят из другой записи Сидорова (1924). Туман и мгла: оформление сайта.':p<.43?base+' Творцы мира: два товарища, по другому варианту два брата. Один имеет вид лебедя, другой гагары. Облик птиц на экране: наш рисунок.':p<.6?base+' Землю из-под воды достаёт гагара, Омöль. Как выглядит погружение: художественное решение.':p<.9?base+' Ен и Омöль создают землю и небо. Как растёт суша, лес и сияние: художественное решение.':p<1.1?base+' Земля достаётся Ену, Омöль получает отверстие от кола. Из него выходят гады и насекомые, вредящие человеку.':'В этом пересказе у неба семь этажей. Три уровня на сайте: художественное решение, а не реконструкция.'}
+const others='<b>Другие предания</b><br>• Два голубя (запись В. Налимова). Лимеров видит здесь позднее христианское переосмысление.<br>• Утка-мать и яйца: рукопись, переписанная П. Дорониным в 1923 г.; есть книжные мотивы.<br>• Три песчинки: записано Сидоровым в 1913 г.<br>• Спор голосов лебедя и гагары (Сидоров, 1924).<br>• Две лягушки: вероятно, авторский текст 1930-х гг.';
+function shut(){src.hidden=true;from.setAttribute('aria-expanded',false)}
+from.onclick=()=>{if(!src.hidden)return shut();src.hidden=false;from.setAttribute('aria-expanded',true);src.innerHTML=origin()+art+'<br><br><button id="more">Другие предания</button>';document.getElementById('more').onclick=()=>{src.innerHTML=others+art;note('Другие предания')}};
+addEventListener('wheel',e=>{if(!src.contains(e.target))shut()},{passive:true});
+addEventListener('touchmove',e=>{if(!src.contains(e.target))shut()},{passive:true});
+addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
+</script>
+</body>
+</html>
