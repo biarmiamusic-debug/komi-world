@@ -123,6 +123,7 @@ export default function App() {
       <NightSky />
       <CreationJourney />
       <LakeScene />
+      {language === "kpv" && <div className="translation-note" role="status">{t("language.kpvNotice")}</div>}
       <ThreeWorlds
         selectedWorld={selectedWorld}
         onSelectWorld={chooseWorld}
