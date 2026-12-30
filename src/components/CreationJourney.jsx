@@ -270,6 +270,10 @@ export default function CreationJourney() {
 
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
       ctx.clearRect(0, 0, width, height);
+      ctx.fillStyle = "#03070e";
+      ctx.fillRect(0, 0, width, height);
+      ctx.save();
+      ctx.translate(0, height * (0.8 * upperTransition - lowerTransition));
       const skyGradient = ctx.createLinearGradient(0, 0, 0, horizon);
       skyGradient.addColorStop(0, "#03070e");
       skyGradient.addColorStop(0.56, skyBirth > 0.3 ? "#102c37" : "#0a1721");
@@ -345,6 +349,21 @@ export default function CreationJourney() {
           const h = height * tree.height * forestGrowth * clamp((forestGrowth - tree.delay * 0.5) * 2.4);
           drawSpruce(ctx, tree.x * width, height * 1.02, h, "#10271f");
         }
+
+        // The small dark opening recalls the hole left to Omöl in the retelling.
+        const holeReveal = smooth(p, 0.9, 0.97) * (1 - smooth(p, 1.08, 1.16));
+        if (holeReveal > 0) {
+          ctx.save();
+          ctx.globalAlpha = holeReveal;
+          ctx.fillStyle = "#080f0d";
+          ctx.beginPath();
+          ctx.ellipse(width * 0.52, crownY + height * 0.018, Math.max(5, width * 0.012), Math.max(3, height * 0.007), -0.08, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "rgba(174,151,105,.55)";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.restore();
+        }
       }
 
       // Swan and loon share the same water horizon and glide before the loon dives.
@@ -401,6 +420,7 @@ export default function CreationJourney() {
       }
 
       drawAurora(ctx, width, height, p, time);
+      ctx.restore();
 
       // Later scroll phases carry the same landscape upward, then descend into depth.
       if (upperTransition > 0) {
@@ -428,17 +448,20 @@ export default function CreationJourney() {
       frame = window.requestAnimationFrame(draw);
     };
 
+    const handleResize = () => {
+      resize();
+      measure();
+    };
+
     resize();
     measure();
     window.addEventListener("scroll", measure, { passive: true });
-    window.addEventListener("resize", () => {
-      resize();
-      measure();
-    });
+    window.addEventListener("resize", handleResize);
     frame = window.requestAnimationFrame(draw);
 
     return () => {
       window.removeEventListener("scroll", measure);
+      window.removeEventListener("resize", handleResize);
       window.cancelAnimationFrame(frame);
     };
   }, []);
