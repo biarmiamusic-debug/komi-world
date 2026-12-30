@@ -11,6 +11,11 @@ export default function ThreeWorlds({ selectedWorld, onSelectWorld, onDiscover }
   const levelIndex = worldList.findIndex((world) => world.id === selectedWorld);
   const points = explorationPoints[selectedWorld] ?? [];
 
+  function changeWorld(world) {
+    setActivePoint(null);
+    onSelectWorld(world);
+  }
+
   function selectPoint(point) {
     setActivePoint(point.id);
     onDiscover(point);
@@ -52,7 +57,7 @@ export default function ThreeWorlds({ selectedWorld, onSelectWorld, onDiscover }
             <button
               key={world.id}
               className={"world-switch world-switch-" + world.id + (selectedWorld === world.id ? " is-selected" : "")}
-              onClick={() => onSelectWorld(world)}
+              onClick={() => changeWorld(world)}
               aria-pressed={selectedWorld === world.id}
             >{t(world.titleKey)}</button>
           ))}
