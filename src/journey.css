@@ -47,3 +47,7 @@
  .world-information { grid-template-columns: 1fr; padding: 34px 22px 55px; }
 }
 @media(prefers-reduced-motion:reduce) { .creation-copy p { animation: none; } .world-landscape { transition: none; } }
+.creation-sources { margin: 12px auto 0; max-width: 560px; color: rgba(225,222,207,.7); font-size: 11px; line-height: 1.7; pointer-events: auto; }
+.creation-sources summary { display: inline-block; color: #d5bd8c; cursor: pointer; letter-spacing: .1em; }
+.creation-sources p { margin: 9px auto; color: rgba(225,222,207,.76); font: 400 12px/1.7 'Noto Sans',sans-serif; text-shadow: none; animation: none; }
+.creation-sources a { color: #d5bd8c; text-underline-offset: 3px; }
