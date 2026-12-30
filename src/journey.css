@@ -1,0 +1,27 @@
+.creation-journey { position: relative; height: 850vh; background: #050d18; }
+.creation-sticky { position: sticky; top: 0; height: 100vh; min-height: 520px; overflow: hidden; }
+.creation-sticky canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.creation-copy { position: absolute; z-index: 2; left: 8%; right: 8%; top: 22%; text-align: center; pointer-events: none; }
+.creation-copy p { max-width: 850px; margin: 0 auto; color: #f0eadb; font: 400 clamp(29px, 4.3vw, 54px)/1.2 'Cormorant Garamond', serif; text-shadow: 0 2px 24px #000; animation: creation-appear .6s ease both; }
+.creation-source { display: block; margin-top: 22px; color: rgba(220,215,196,.62); font-size: 11px; letter-spacing: .12em; }
+.creation-scroll-cue { position: absolute; bottom: max(25px, env(safe-area-inset-bottom)); left: 0; right: 0; text-align: center; color: rgba(222,220,205,.65); font-size: 11px; letter-spacing: .18em; }
+@keyframes creation-appear { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+.creation-sources { margin: 12px auto 0; max-width: 560px; color: rgba(225,222,207,.7); font-size: 11px; line-height: 1.7; pointer-events: auto; }
+.creation-sources summary { display: inline-block; color: #d5bd8c; cursor: pointer; letter-spacing: .1em; }
+.creation-sources p { margin: 9px auto; color: rgba(225,222,207,.76); font: 400 12px/1.7 'Noto Sans',sans-serif; text-shadow: none; animation: none; }
+.creation-sources a { color: #d5bd8c; text-underline-offset: 3px; }
+
+.world-roots { position: absolute; inset: 8% 0 0; width: 100%; height: 92%; opacity: .55; }
+.world-roots path { fill: none; stroke: #78958b; stroke-width: 7; stroke-linecap: round; }
+
+@media(max-width:650px) {
+  .creation-copy { top: 18%; left: 7%; right: 7%; }
+  .creation-copy p { font-size: clamp(25px, 7vw, 36px); }
+  .creation-source { margin-top: 14px; font-size: 9px; line-height: 1.5; }
+  .creation-scroll-cue { bottom: max(18px, env(safe-area-inset-bottom)); }
+  .creation-sources { max-width: 88vw; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .creation-copy p { animation: none; }
+  .creation-journey { scroll-behavior: auto; }
+}

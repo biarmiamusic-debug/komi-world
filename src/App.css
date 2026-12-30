@@ -647,3 +647,23 @@ button { color: inherit; }
   .explorer-marker-1 { left: 10%; }
   .explorer-marker-3 { right: 8%; }
 }
+
+
+/* Before creation: open water without a shore or forest. */
+.night-hero { min-height: 100vh; height: 100vh; overflow: hidden; }
+.precreation-water {
+  position: absolute; z-index: 1; left: -8%; right: -8%; bottom: 0; height: 43%;
+  background: repeating-linear-gradient(177deg, transparent 0 17px, rgba(174,205,199,.09) 18px, transparent 20px 34px), linear-gradient(180deg, rgba(31,72,81,.45), rgba(5,18,27,.96));
+  clip-path: polygon(0 8%,12% 5%,25% 9%,39% 4%,54% 8%,68% 3%,83% 7%,100% 2%,100% 100%,0 100%);
+  opacity: .92;
+}
+.hero-prologue-voice {
+  position: absolute; z-index: 3; left: 12%; right: 12%; top: 73%; margin: 0;
+  color: rgba(226,230,216,.72); text-align: center;
+  font: 400 clamp(18px,2.2vw,25px)/1.4 'Cormorant Garamond',serif; text-shadow: 0 2px 18px #000;
+}
+.lake-scene { height: 100vh; min-height: 560px; }
+@media(max-width:620px) {
+  .hero-prologue-voice { top: 69%; left: 8%; right: 8%; }
+  .lake-scene { height: 100vh; min-height: 560px; }
+}
