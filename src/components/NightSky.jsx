@@ -35,6 +35,8 @@ export default function NightSky() {
       <Aurora />
       <Stars />
       <div className="moon-haze" />
+      <div className="precreation-water" aria-hidden="true" />
+      <p className="hero-prologue-voice">{t("creation.1")}</p>
       <div className="hero-copy">
         <p className="eyebrow">{t("hero.eyebrow")}</p>
         <h1>{t("hero.title")}</h1>
