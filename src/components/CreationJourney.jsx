@@ -3,14 +3,186 @@ import { useLanguage } from "../i18n/LanguageProvider.jsx";
 import "../journey.css";
 
 const captions = [
-  ["creation.1", 0, 0.15],
-  ["creation.2", 0.17, 0.29],
-  ["creation.3", 0.31, 0.43],
-  ["creation.4", 0.45, 0.57],
-  ["creation.5", 0.59, 0.72],
-  ["creation.6", 0.74, 0.87],
-  ["creation.7", 0.89, 1.01],
+  ["creation.1", 0.0, 0.1],
+  ["creation.2", 0.14, 0.27],
+  ["creation.3", 0.3, 0.41],
+  ["creation.4", 0.46, 0.56],
+  ["creation.5", 0.61, 0.72],
+  ["creation.6", 0.76, 0.88],
+  ["creation.7", 0.92, 1.08],
+  ["creation.8", 1.24, 1.44],
+  ["creation.9", 1.64, 1.82],
+  ["creation.10", 2.06, 2.22],
 ];
+
+const clamp = (value) => Math.max(0, Math.min(1, value));
+const smooth = (value, from, to) => {
+  const x = clamp((value - from) / (to - from));
+  return x * x * (3 - 2 * x);
+};
+
+function drawSwan(ctx, x, y, size, drift) {
+  ctx.save();
+  ctx.translate(x, y + Math.sin(drift) * 2);
+  ctx.fillStyle = "#e7ece8";
+  ctx.shadowColor = "rgba(210,226,220,.28)";
+  ctx.shadowBlur = size * 0.16;
+
+  // Body and folded wing.
+  ctx.beginPath();
+  ctx.ellipse(0, 0, size, size * 0.36, -0.04, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = "#cbd6d2";
+  ctx.beginPath();
+  ctx.moveTo(-size * 0.72, -size * 0.08);
+  ctx.quadraticCurveTo(-size * 0.18, -size * 0.58, size * 0.56, -size * 0.14);
+  ctx.quadraticCurveTo(size * 0.05, size * 0.28, -size * 0.72, -size * 0.08);
+  ctx.fill();
+
+  // Long curved neck, head and orange bill make the swan silhouette clear.
+  ctx.strokeStyle = "#f0f2ed";
+  ctx.lineWidth = size * 0.19;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(size * 0.58, -size * 0.04);
+  ctx.bezierCurveTo(size * 1.05, -size * 0.05, size * 1.12, -size * 0.72, size * 0.83, -size * 0.98);
+  ctx.stroke();
+  ctx.fillStyle = "#f0f2ed";
+  ctx.beginPath();
+  ctx.ellipse(size * 0.8, -size * 1.01, size * 0.19, size * 0.14, -0.2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#c68e54";
+  ctx.beginPath();
+  ctx.moveTo(size * 0.93, -size * 1.04);
+  ctx.lineTo(size * 1.22, -size * 1.0);
+  ctx.lineTo(size * 0.95, -size * 0.94);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = "#27302d";
+  ctx.beginPath();
+  ctx.arc(size * 0.84, -size * 1.06, Math.max(1.5, size * 0.025), 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawLoon(ctx, x, y, size, angle, drift) {
+  ctx.save();
+  ctx.translate(x, y + Math.sin(drift + 1.2) * 1.5);
+  ctx.rotate(angle);
+  ctx.shadowColor = "rgba(165,198,197,.35)";
+  ctx.shadowBlur = size * 0.14;
+  ctx.fillStyle = "#081116";
+
+  // Low, elongated body.
+  ctx.beginPath();
+  ctx.ellipse(0, 0, size, size * 0.34, -0.04, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Raised neck, rounded head and a straight pointed bill.
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = "#081116";
+  ctx.lineWidth = size * 0.24;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(-size * 0.64, -size * 0.02);
+  ctx.quadraticCurveTo(-size * 0.94, -size * 0.25, -size * 0.96, -size * 0.55);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(-size * 0.96, -size * 0.57, size * 0.2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#4f5c5d";
+  ctx.beginPath();
+  ctx.moveTo(-size * 1.08, -size * 0.57);
+  ctx.lineTo(-size * 1.43, -size * 0.51);
+  ctx.lineTo(-size * 1.08, -size * 0.46);
+  ctx.closePath();
+  ctx.fill();
+
+  // Pale throat and small pale markings on the dark back.
+  ctx.strokeStyle = "#d5ded9";
+  ctx.lineWidth = size * 0.095;
+  ctx.beginPath();
+  ctx.moveTo(-size * 0.91, -size * 0.36);
+  ctx.quadraticCurveTo(-size * 0.72, -size * 0.12, -size * 0.56, -size * 0.04);
+  ctx.stroke();
+  ctx.fillStyle = "#cbd6d1";
+  for (let i = 0; i < 7; i += 1) {
+    ctx.beginPath();
+    ctx.ellipse(-size * 0.38 + i * size * 0.105, -size * 0.12 + (i % 2) * size * 0.07, size * 0.025, size * 0.045, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.fillStyle = "#dce5df";
+  ctx.beginPath();
+  ctx.arc(-size * 1.01, -size * 0.62, Math.max(1.3, size * 0.025), 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawSpruce(ctx, x, baseY, height, color) {
+  if (height < 1) return;
+  const width = height * 0.35;
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(x, baseY - height);
+  for (let i = 1; i <= 7; i += 1) {
+    const y = baseY - height + (height * i) / 7;
+    const half = (width * i) / 14;
+    ctx.lineTo(x + half, y);
+    ctx.lineTo(x + half * 0.38, y - height * 0.055);
+  }
+  ctx.lineTo(x, baseY);
+  for (let i = 7; i >= 1; i -= 1) {
+    const y = baseY - height + (height * i) / 7;
+    const half = (width * i) / 14;
+    ctx.lineTo(x - half * 0.38, y - height * 0.055);
+    ctx.lineTo(x - half, y);
+  }
+  ctx.closePath();
+  ctx.fill();
+}
+
+function drawAurora(ctx, width, height, progress, time) {
+  const strength = smooth(progress, 0.72, 1.02);
+  if (strength <= 0) return;
+  ctx.save();
+  ctx.globalCompositeOperation = "screen";
+  for (let band = 0; band < 4; band += 1) {
+    const y = height * (0.22 + band * 0.075);
+    const sway = Math.sin(time * 0.15 + band) * height * 0.035;
+    const gradient = ctx.createLinearGradient(0, y - height * 0.13, width, y + height * 0.12);
+    gradient.addColorStop(0, "rgba(111,196,154,0)");
+    gradient.addColorStop(0.45, "rgba(111,196,154,.26)");
+    gradient.addColorStop(1, "rgba(111,196,154,0)");
+    ctx.strokeStyle = gradient;
+    ctx.lineWidth = height * (0.055 + band * 0.012);
+    ctx.globalAlpha = strength * 0.48;
+    ctx.beginPath();
+    ctx.moveTo(-20, y + sway);
+    ctx.bezierCurveTo(width * 0.24, y - height * 0.13 + sway, width * 0.58, y + height * 0.17 - sway, width + 20, y - height * 0.03);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawRoots(ctx, width, height, progress, time) {
+  const reveal = smooth(progress, 2.02, 2.2);
+  if (reveal <= 0) return;
+  ctx.save();
+  ctx.globalAlpha = reveal * 0.68;
+  ctx.strokeStyle = "#587b73";
+  ctx.lineCap = "round";
+  for (let i = 0; i < 11; i += 1) {
+    const startX = width * (0.12 + i * 0.076);
+    const sway = Math.sin(time * 0.22 + i) * 12;
+    ctx.lineWidth = 2 + (i % 3);
+    ctx.beginPath();
+    ctx.moveTo(startX, height * 0.03);
+    ctx.bezierCurveTo(startX + sway, height * 0.26, startX - width * 0.06 + sway, height * 0.44, startX + (i % 2 ? 1 : -1) * width * (0.08 + (i % 3) * 0.025), height * 0.86);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
 
 export default function CreationJourney() {
   const sectionRef = useRef(null);
@@ -21,131 +193,252 @@ export default function CreationJourney() {
 
   useEffect(() => {
     const section = sectionRef.current;
-    if (!section) return undefined;
+    const canvas = canvasRef.current;
+    if (!section || !canvas) return undefined;
+
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return undefined;
+
     let frame = 0;
     let target = 0;
     let current = 0;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let width = 0;
+    let height = 0;
+    let ratio = 1;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const stars = Array.from({ length: 150 }, (_, i) => ({
+      x: ((i * 73) % 997) / 997,
+      y: (((i * 47) % 521) / 521) * 0.58,
+      size: 0.5 + ((i * 13) % 11) / 10,
+      phase: (i * 17) % 31,
+    }));
+    const waveMarks = Array.from({ length: 230 }, (_, i) => ({
+      x: ((i * 137) % 991) / 991,
+      depth: Math.pow(((i * 67) % 997) / 997, 1.55),
+      length: 10 + ((i * 19) % 53),
+      phase: (i * 29) % 37,
+    }));
+    const distantTrees = Array.from({ length: 80 }, (_, i) => ({
+      x: ((i * 127) % 997) / 997,
+      height: 0.025 + ((i * 31) % 73) / 1000,
+      delay: ((i * 23) % 100) / 100,
+    }));
+    const nearTrees = Array.from({ length: 32 }, (_, i) => ({
+      x: i % 2 ? ((i * 47) % 230) / 1000 : 1 - ((i * 53) % 230) / 1000,
+      height: 0.08 + ((i * 17) % 90) / 1000,
+      delay: ((i * 11) % 100) / 100,
+    }));
+
+    const resize = () => {
+      ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round(height * ratio);
+      canvas.style.width = width + "px";
+      canvas.style.height = height + "px";
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    };
+
     const measure = () => {
       const rect = section.getBoundingClientRect();
       const distance = Math.max(1, section.offsetHeight - window.innerHeight);
-      target = Math.max(0, Math.min(1, -rect.top / distance));
+      const progress = clamp(-rect.top / distance);
+      target = progress * 2.34;
     };
-    const draw = () => {
-      current += (target - current) * (reduced ? 1 : 0.075);
-      const caption = captions.find((entry) => current >= entry[1] && current < entry[2])?.[0] ?? "";
+
+    const draw = (timestamp) => {
+      current += (target - current) * (reducedMotion ? 1 : 0.075);
+      if (Math.abs(target - current) < 0.0005) current = target;
+      const p = current;
+      const time = reducedMotion ? 0 : timestamp / 1000;
+      const caption = captions.find((entry) => p >= entry[1] && p < entry[2])?.[0] ?? "";
       if (caption !== activeCaptionRef.current) {
         activeCaptionRef.current = caption;
         setActiveCaption(caption);
       }
-      const canvas = canvasRef.current;
-      if (canvas) {
-        const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
-        const w = window.innerWidth;
-        const h = window.innerHeight;
-        if (canvas.width !== Math.round(w * ratio) || canvas.height !== Math.round(h * ratio)) {
-          canvas.width = Math.round(w * ratio);
-          canvas.height = Math.round(h * ratio);
-        }
-        const ctx = canvas.getContext("2d");
-        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-        const p = current;
-        const smooth = (a, b) => {
-          const x = Math.max(0, Math.min(1, (p - a) / (b - a)));
-          return x * x * (3 - 2 * x);
-        };
-        const land = smooth(0.56, 0.83);
-        const sky = smooth(0.72, 0.96);
-        const dive = smooth(0.38, 0.47) * (1 - smooth(0.54, 0.63));
-        const waterLine = h * (0.57 - land * 0.2);
-        const gradient = ctx.createLinearGradient(0, 0, 0, h);
-        gradient.addColorStop(0, "#050d18");
-        gradient.addColorStop(0.52, "#102b38");
-        gradient.addColorStop(1, "#06141b");
-        ctx.fillStyle = gradient;
-        ctx.fillRect(0, 0, w, h);
-        const water = ctx.createLinearGradient(0, waterLine, 0, h);
-        water.addColorStop(0, "#254b55");
-        water.addColorStop(0.35, "#102d39");
-        water.addColorStop(1, "#030b12");
-        ctx.fillStyle = water;
-        ctx.fillRect(0, waterLine, w, h - waterLine);
-        ctx.save();
-        ctx.globalAlpha = 0.14;
-        ctx.strokeStyle = "#c6d4cb";
-        for (let i = 0; i < 85; i++) {
-          const y = waterLine + ((i * 37) % Math.max(1, h - waterLine));
-          const x = (i * 97) % w;
-          const len = 8 + (i % 7) * 5;
-          ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + len, y); ctx.stroke();
-        }
-        ctx.restore();
 
-        if (p > 0.16 && p < 0.48) {
-          const birds = Math.min(1, smooth(0.15, 0.2)) * (1 - smooth(0.41, 0.49));
-          ctx.save();
-          ctx.globalAlpha = birds;
-          const y = waterLine - 8;
-          ctx.fillStyle = "#e4e9e4";
-          ctx.beginPath(); ctx.ellipse(w * 0.36, y, 34, 12, 0, 0, Math.PI * 2); ctx.fill();
-          ctx.strokeStyle = "#e4e9e4"; ctx.lineWidth = 7; ctx.lineCap = "round";
-          ctx.beginPath(); ctx.moveTo(w * 0.38, y - 2); ctx.quadraticCurveTo(w * 0.4, y - 38, w * 0.43, y - 37); ctx.stroke();
-          ctx.fillStyle = "#c6a875"; ctx.fillRect(w * 0.43, y - 39, 9, 3);
-          ctx.fillStyle = "#071116";
-          ctx.beginPath(); ctx.ellipse(w * 0.65, y + 2, 31, 11, -0.08, 0, Math.PI * 2); ctx.fill();
-          ctx.beginPath(); ctx.arc(w * 0.62, y - 12, 8, 0, Math.PI * 2); ctx.fill();
-          ctx.restore();
-        }
+      const horizon = height * (0.62 - 0.075 * smooth(p, 0.58, 0.88));
+      const land = smooth(p, 0.59, 0.9);
+      const forestGrowth = smooth(p, 0.72, 1.02);
+      const skyBirth = smooth(p, 0.68, 0.98);
+      const underwater = smooth(p, 0.43, 0.51) * (1 - smooth(p, 0.61, 0.69));
+      const diveProgress = smooth(p, 0.43, 0.64);
+      const earthRise = smooth(p, 0.62, 0.83);
+      const upperTransition = smooth(p, 1.08, 1.3) * (1 - smooth(p, 1.48, 1.66));
+      const lowerTransition = smooth(p, 1.86, 2.08);
 
-        if (dive > 0) {
-          ctx.globalAlpha = dive;
-          ctx.strokeStyle = "rgba(198,216,208,.45)";
-          for (let i = 0; i < 5; i++) {
-            ctx.beginPath();
-            ctx.ellipse(w * 0.65, waterLine + 18, 18 + i * 16, 4 + i * 4, 0, 0, Math.PI * 2);
-            ctx.stroke();
-          }
-          ctx.fillStyle = "#07151d";
-          ctx.beginPath(); ctx.ellipse(w * 0.65, waterLine + 55, 15, 30, -0.25, 0, Math.PI * 2); ctx.fill();
-          ctx.globalAlpha = 1;
-        }
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      ctx.clearRect(0, 0, width, height);
+      const skyGradient = ctx.createLinearGradient(0, 0, 0, horizon);
+      skyGradient.addColorStop(0, "#03070e");
+      skyGradient.addColorStop(0.56, skyBirth > 0.3 ? "#102c37" : "#0a1721");
+      skyGradient.addColorStop(1, skyBirth > 0.3 ? "#3e5c58" : "#1b3038");
+      ctx.fillStyle = skyGradient;
+      ctx.fillRect(0, 0, width, height);
 
-        if (land > 0) {
-          ctx.globalAlpha = land;
-          ctx.fillStyle = "#1b382f";
-          ctx.beginPath(); ctx.moveTo(0, waterLine);
-          for (let x = 0; x <= w; x += 24) ctx.lineTo(x, waterLine - 10 - Math.sin(x * 0.012) * 13);
-          ctx.lineTo(w, waterLine + 8); ctx.lineTo(0, waterLine + 8); ctx.closePath(); ctx.fill();
-          for (let i = 0; i < 44; i++) {
-            const x = (i * 71) % w;
-            const base = waterLine + 2;
-            const height = 18 + ((i * 29) % 52);
-            ctx.fillStyle = i % 2 ? "#19382d" : "#27493b";
-            ctx.beginPath(); ctx.moveTo(x, base - height); ctx.lineTo(x - 12, base); ctx.lineTo(x + 12, base); ctx.closePath(); ctx.fill();
-          }
-          ctx.globalAlpha = 1;
-        }
+      ctx.fillStyle = "#e7e1cc";
+      for (const star of stars) {
+        ctx.globalAlpha = (0.2 + 0.6 * skyBirth) * (0.56 + 0.44 * Math.sin(time + star.phase));
+        ctx.fillRect(star.x * width, star.y * height, star.size, star.size);
+      }
+      ctx.globalAlpha = 1;
 
-        if (sky > 0) {
-          ctx.globalAlpha = sky * 0.32;
-          const aurora = ctx.createLinearGradient(0, 0, w, h * 0.55);
-          aurora.addColorStop(0, "transparent");
-          aurora.addColorStop(0.5, "#6fc49a");
-          aurora.addColorStop(1, "transparent");
-          ctx.fillStyle = aurora;
-          ctx.fillRect(0, 0, w, h * 0.65);
-          ctx.globalAlpha = 1;
+      const waterGradient = ctx.createLinearGradient(0, horizon, 0, height);
+      waterGradient.addColorStop(0, "#284d55");
+      waterGradient.addColorStop(0.35, "#102e39");
+      waterGradient.addColorStop(1, "#030a11");
+      ctx.fillStyle = waterGradient;
+      ctx.fillRect(0, horizon, width, height - horizon);
+
+      // The water remains one continuous surface throughout the sequence.
+      ctx.strokeStyle = "#b8c8c0";
+      ctx.lineWidth = 1;
+      for (const mark of waveMarks) {
+        const y = horizon + mark.depth * (height - horizon);
+        const x = mark.x * width + Math.sin(time * 0.55 + mark.phase) * 12 * (mark.depth + 0.2);
+        ctx.globalAlpha = (0.045 + 0.13 * (1 - mark.depth)) * (0.55 + 0.45 * Math.sin(time + mark.phase));
+        ctx.beginPath();
+        ctx.moveTo(x - mark.length / 2, y);
+        ctx.lineTo(x + mark.length / 2, y);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+
+      // A single island grows out of the same water instead of cutting to a new picture.
+      if (land > 0) {
+        const halfWidth = width * (0.08 + land * 0.62);
+        const crownY = horizon + height * (0.025 - earthRise * 0.16);
+        const shoulder = height * (0.035 + land * 0.025);
+        const earthGradient = ctx.createLinearGradient(0, crownY, 0, horizon + height * 0.34);
+        earthGradient.addColorStop(0, "#68705a");
+        earthGradient.addColorStop(0.23, "#344e3c");
+        earthGradient.addColorStop(1, "#122c27");
+        ctx.fillStyle = earthGradient;
+        ctx.beginPath();
+        ctx.moveTo(width / 2 - halfWidth, horizon + height * 0.2);
+        ctx.quadraticCurveTo(width / 2 - halfWidth * 0.62, crownY + shoulder, width / 2, crownY);
+        ctx.quadraticCurveTo(width / 2 + halfWidth * 0.58, crownY - shoulder * 0.3, width / 2 + halfWidth, horizon + height * 0.17);
+        ctx.lineTo(width / 2 + halfWidth, horizon + height * 0.36);
+        ctx.lineTo(width / 2 - halfWidth, horizon + height * 0.36);
+        ctx.closePath();
+        ctx.fill();
+
+        // Small waves lap against the newly risen shore.
+        ctx.globalAlpha = land * 0.48;
+        ctx.strokeStyle = "#a7c0b4";
+        for (let i = 0; i < 14; i += 1) {
+          const x = width / 2 - halfWidth + (i / 13) * halfWidth * 2;
+          const y = horizon + height * (0.17 + 0.014 * Math.sin(i * 2 + time));
+          ctx.beginPath();
+          ctx.moveTo(x - 9, y);
+          ctx.lineTo(x + 9, y);
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+
+        for (const tree of distantTrees) {
+          const h = height * tree.height * forestGrowth * clamp((forestGrowth - tree.delay * 0.42) * 2.5);
+          drawSpruce(ctx, tree.x * width, horizon + height * 0.19, h, tree.delay > 0.5 ? "#19382f" : "#24463a");
+        }
+        for (const tree of nearTrees) {
+          const h = height * tree.height * forestGrowth * clamp((forestGrowth - tree.delay * 0.5) * 2.4);
+          drawSpruce(ctx, tree.x * width, height * 1.02, h, "#10271f");
         }
       }
+
+      // Swan and loon share the same water horizon and glide before the loon dives.
+      const birdsAppear = smooth(p, 0.11, 0.18);
+      const swanFade = 1 - smooth(p, 0.66, 0.74);
+      const loonFade = 1 - smooth(p, 0.4, 0.46);
+      if (birdsAppear > 0 && swanFade > 0) {
+        ctx.globalAlpha = birdsAppear * swanFade;
+        drawSwan(ctx, width * (0.31 + 0.025 * Math.sin(time * 0.22)), horizon - 7, Math.min(width, height) * 0.052, time);
+      }
+      if (birdsAppear > 0 && loonFade > 0) {
+        ctx.globalAlpha = birdsAppear * loonFade;
+        drawLoon(ctx, width * (0.67 - 0.025 * Math.sin(time * 0.2)), horizon - 3, Math.min(width, height) * 0.049, 0, time);
+      }
+      ctx.globalAlpha = 1;
+
+      // The loon continues the motion below the surface; rings follow its entry.
+      if (underwater > 0) {
+        const loonY = horizon + (height - horizon) * (0.13 + 0.56 * diveProgress);
+        const loonX = width * (0.67 - 0.06 * diveProgress);
+        ctx.save();
+        ctx.globalAlpha = underwater;
+        ctx.strokeStyle = "rgba(191,218,211,.65)";
+        ctx.lineWidth = 1.2;
+        for (let i = 0; i < 5; i += 1) {
+          const radius = 18 + i * 18 + smooth(p, 0.43, 0.58) * 32;
+          ctx.beginPath();
+          ctx.ellipse(width * 0.65, horizon + 9, radius, radius * 0.2, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        drawLoon(ctx, loonX, loonY, Math.min(width, height) * 0.045, 1.12, time);
+        ctx.restore();
+      }
+
+      // The earth brought up from below first appears as a small clod, then widens into land.
+      if (earthRise > 0) {
+        const clodY = horizon + height * (0.2 - earthRise * 0.13);
+        const clodSize = Math.min(width, height) * (0.018 + earthRise * 0.026);
+        ctx.save();
+        ctx.globalAlpha = earthRise;
+        const glow = ctx.createRadialGradient(width * 0.5, clodY, 1, width * 0.5, clodY, clodSize * 3.5);
+        glow.addColorStop(0, "rgba(209,184,125,.56)");
+        glow.addColorStop(1, "rgba(209,184,125,0)");
+        ctx.fillStyle = glow;
+        ctx.fillRect(width * 0.5 - clodSize * 4, clodY - clodSize * 4, clodSize * 8, clodSize * 8);
+        ctx.fillStyle = "#a58e64";
+        ctx.beginPath();
+        ctx.moveTo(width * 0.5 - clodSize, clodY);
+        ctx.quadraticCurveTo(width * 0.5 - clodSize * 0.5, clodY - clodSize * 1.1, width * 0.5 + clodSize * 0.15, clodY - clodSize * 0.8);
+        ctx.quadraticCurveTo(width * 0.5 + clodSize * 1.2, clodY - clodSize * 0.4, width * 0.5 + clodSize, clodY + clodSize * 0.2);
+        ctx.quadraticCurveTo(width * 0.5, clodY + clodSize * 0.8, width * 0.5 - clodSize, clodY);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      drawAurora(ctx, width, height, p, time);
+
+      // Later scroll phases carry the same landscape upward, then descend into depth.
+      if (upperTransition > 0) {
+        ctx.save();
+        ctx.globalAlpha = upperTransition * 0.74;
+        const light = ctx.createLinearGradient(0, 0, width, height * 0.5);
+        light.addColorStop(0, "rgba(110,143,193,0)");
+        light.addColorStop(0.48, "rgba(110,143,193,.25)");
+        light.addColorStop(1, "rgba(110,143,193,0)");
+        ctx.fillStyle = light;
+        ctx.fillRect(0, 0, width, height * 0.68);
+        ctx.restore();
+      }
+      if (lowerTransition > 0) {
+        const top = height * (1 - lowerTransition);
+        const depthGradient = ctx.createLinearGradient(0, top, 0, height);
+        depthGradient.addColorStop(0, "rgba(3,8,13,0)");
+        depthGradient.addColorStop(0.27, "rgba(8,31,39,.8)");
+        depthGradient.addColorStop(1, "rgba(2,6,11,.98)");
+        ctx.fillStyle = depthGradient;
+        ctx.fillRect(0, top, width, height - top);
+        drawRoots(ctx, width, height, p, time);
+      }
+
       frame = window.requestAnimationFrame(draw);
     };
+
+    resize();
     measure();
     window.addEventListener("scroll", measure, { passive: true });
-    window.addEventListener("resize", measure);
+    window.addEventListener("resize", () => {
+      resize();
+      measure();
+    });
     frame = window.requestAnimationFrame(draw);
+
     return () => {
       window.removeEventListener("scroll", measure);
-      window.removeEventListener("resize", measure);
       window.cancelAnimationFrame(frame);
     };
   }, []);
